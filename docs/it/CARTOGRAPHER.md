@@ -77,6 +77,8 @@ Con il PRTouch come sonda predefinita, Kalico manda `BED_MESH_CALIBRATE` senza `
 
 Il mixed mode è stato validato sulla K2 Pro di riferimento con Cartographer V4 (firmware 6.0.0 Lite) in USB diretta e il plugin ufficiale 1.10.1. Eseguila con il piatto alla tua temperatura di stampa abituale e la sonda ferma qualche millimetro sopra il piatto finché la sua temperatura si stabilizza (il modello di scansione dipende da questa):
 
+Il 18/12/2026 la stampante di riferimento è passata al plugin 1.11.0, che supporta l'homing legato al comando introdotto dal sync di Kalico di dicembre 2026. `G28`, PRTouch, la scansione Cartographer, `PRTOUCH_AXIS_TWIST_COMPENSATION` e `START_PRINT` sono stati riverificati. kalico-k2pro funziona ancora con la 1.10.1.
+
 1. `G28`: X/Y sullo stallo dei motori, Z con il PRTouch.
 2. `CARTOGRAPHER_QUERY` a due altezze: la frequenza deve salire avvicinandosi al piatto (2,924 MHz a 5 mm, 3,004 MHz a 2 mm sulla stampante di riferimento).
 3. `PRTOUCH_SCAN_CALIBRATE`: il PRTouch fissa lo zero dell'ugello al centro del piatto, poi Cartographer registra il modello di scansione (`default`) scendendo fino a 0,1 mm.

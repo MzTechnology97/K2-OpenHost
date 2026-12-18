@@ -22,6 +22,7 @@ The reference K2 Pro (CM5 host, one CFS) prints every day on K2-OpenHost. This p
 | External spool | Loading by hand into the head sensor: Kalico grabs it, asks for the profile, heats and purges | 2026-10-29 |
 | Long prints | 18 h 44 min (2026-10-05), two of 30 h 12 min (2026-10-15 and 10-17), and daily prints since | 2026-10-05 |
 | Cartographer | Mixed mode: PRTouch homes Z, the Cartographer scans the mesh over direct USB. Details in [Cartographer3D](CARTOGRAPHER.md) | 2026-10-26 |
+| PRTouch thermal expansion | Nozzle elongation measured with `Z_THERMAL_ADJUST_CALIBRATE` and PRTouch: 0.00077 mm/°C (see [Configuration](reference/configuration.md)) | 2026-12-18 |
 | T113 slot B | Boot without the Creality services, boards started by `k2oh-mcu`, MCU firmware update to Creality 1.1.7.0 from slot B | 2026-10-06 |
 | HelixScreen | The K2-OpenHost fork on the printer screen: CFS page and print view, colours after a reinsert, remaining filament, runout swap seen live, update check from the fork | 2026-10-29 |
 | Host fan and camera | CM5 fan driven by Klipper; Creality CAM at 25 fps on the CM5 | 2026-10-15 |

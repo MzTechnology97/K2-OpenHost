@@ -114,6 +114,37 @@ variable_adaptive_axis_twist_comp: 0     # valore predefinito di START_PRINT_ATC
 variable_prtouch_scrub: 0                # strofina il nozzle sulla linguetta del piatto prima di PRTouch
 ```
 
+## Dilatazione termica del PRTouch (`macros/prtouch.cfg`)
+
+Il PRTouch tocca il piatto a 140 °C, così il nozzle non cola, ma alla temperatura di stampa il nozzle è più lungo. `PRTOUCH_HOME PRINT_TEMP=<C>`, chiamato da `START_PRINT`, abbassa lo zero di Z di `thermal_expansion × (temperatura di stampa − temperatura del tocco)`.
+
+```ini
+[prtouch]
+thermal_expansion: 0.00083  # mm/°C
+```
+
+Il valore del profilo è un default. La K2 Pro di riferimento ha misurato 0,00077 mm/°C il 18/12/2026: a 245 °C sono 0,006 mm in meno. Per misurare il tuo nozzle:
+
+1. Scarica il filamento (`BOX_UNLOAD`). Con la plastica dentro, il nozzle cola sopra i 210 °C circa e i tocchi si disperdono.
+2. Aggiungi una sezione temporanea e riavvia Klipper:
+   ```ini
+   [z_thermal_adjust nozzle]
+   temp_coeff: 0
+   sensor_type: temperature_combined
+   sensor_list: extruder
+   combination_method: max
+   maximum_deviation: 500
+   min_temp: 0
+   max_temp: 400
+   ```
+3. Fai l'homing, tieni il piatto a una temperatura fissa, pulisci il nozzle (`NOZZLE_CLEAN` a 140 °C), spostati su un punto pulito 10 mm sopra il piatto e lancia:
+   ```
+   Z_THERMAL_ADJUST_CALIBRATE COMPONENT=nozzle CALIBRATION=NOZZLE HEATER=extruder MIN_TEMP=140 MAX_TEMP=200 MEASUREMENTS=6 SAMPLES=3 SAMPLES_RESULT=median
+   ```
+   Il PRTouch tocca a ogni temperatura in salita e poi in discesa, per circa 20 minuti, e un grafico viene salvato nella cartella dei log. In salita il nozzle risulta più lungo che in discesa, perché il metallo segue il termistore in ritardo; la retta sulle due direzioni lo compensa.
+4. Copia il `Temperature Coefficient` riportato, senza il segno meno, in `thermal_expansion`.
+5. Togli la sezione temporanea e riavvia **senza** `SAVE_CONFIG`. Non tenere mai `[z_thermal_adjust nozzle]` insieme a `PRINT_TEMP`: la dilatazione verrebbe compensata due volte.
+
 ## Ventola dell'host (`macros/host_fan.cfg`)
 
 ```ini

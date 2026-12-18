@@ -22,6 +22,7 @@ La K2 Pro di riferimento (host CM5, una CFS) stampa ogni giorno con K2-OpenHost.
 | Bobina esterna | Caricata a mano nel sensore della testa: Kalico la aggancia, chiede il profilo, scalda e spurga | 29/10/2026 |
 | Stampe lunghe | 18 h 44 min (05/10), due da 30 h 12 min (15/10 e 17/10) e stampe quotidiane da allora | 05/10/2026 |
 | Cartographer | Modalità mista: PRTouch fa l'homing di Z, il Cartographer scansiona la mesh via USB diretto. Dettagli in [Cartographer3D](CARTOGRAPHER.md) | 26/10/2026 |
+| Dilatazione termica del PRTouch | Allungamento del nozzle misurato con `Z_THERMAL_ADJUST_CALIBRATE` e il PRTouch: 0,00077 mm/°C (vedi [Configurazione](reference/configuration.md)) | 18/12/2026 |
 | Slot B del T113 | Avvio senza i servizi Creality, schede avviate da `k2oh-mcu`, aggiornamento firmware delle MCU a Creality 1.1.7.0 dallo slot B | 06/10/2026 |
 | HelixScreen | Il fork K2-OpenHost sullo schermo della stampante: pagina CFS e vista di stampa, colori dopo il reinserimento, filamento residuo, cambio bobina visto dal vivo, controllo aggiornamenti dal fork | 29/10/2026 |
 | Ventola dell'host e telecamera | Ventola del CM5 gestita da Klipper; Creality CAM a 25 fps sul CM5 | 15/10/2026 |
