@@ -77,6 +77,8 @@ With PRTouch as the default probe, Kalico sends `BED_MESH_CALIBRATE` without `PR
 
 Mixed mode was validated on the reference K2 Pro with Cartographer V4 (firmware 6.0.0 Lite) on direct USB and the official plugin 1.10.1. Run it with the bed at your usual print temperature and the probe parked a few millimetres above the bed until its temperature settles (the scan model depends on it):
 
+On 2026-12-18 the reference printer moved to plugin 1.11.0, which supports the command-aware homing of the December 2026 Kalico sync. `G28`, PRTouch, the Cartographer scan, `PRTOUCH_AXIS_TWIST_COMPENSATION` and `START_PRINT` were checked again. kalico-k2pro still works with 1.10.1.
+
 1. `G28`: X/Y on motor stall, Z with PRTouch.
 2. `CARTOGRAPHER_QUERY` at two heights: the frequency must rise as the probe gets closer (2.924 MHz at 5 mm, 3.004 MHz at 2 mm on the reference printer).
 3. `PRTOUCH_SCAN_CALIBRATE`: PRTouch sets the nozzle zero at the bed centre, then Cartographer records the scan model (`default`) while moving down to 0.1 mm.

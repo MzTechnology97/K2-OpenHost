@@ -114,6 +114,37 @@ variable_adaptive_axis_twist_comp: 0     # default of START_PRINT_ATC
 variable_prtouch_scrub: 0                # scrub the nozzle on the bed tab before PRTouch
 ```
 
+## PRTouch thermal expansion (`macros/prtouch.cfg`)
+
+PRTouch touches the bed at 140 °C so the nozzle does not ooze, but at print temperature the nozzle is longer. `PRTOUCH_HOME PRINT_TEMP=<C>`, called by `START_PRINT`, lowers the Z zero by `thermal_expansion × (print temperature − touch temperature)`.
+
+```ini
+[prtouch]
+thermal_expansion: 0.00083  # mm/°C
+```
+
+The profile value is a default. The reference K2 Pro measured 0.00077 mm/°C on 2026-12-18: at 245 °C that is 0.006 mm less. To measure your own nozzle:
+
+1. Unload the filament (`BOX_UNLOAD`). With plastic inside, the nozzle oozes above about 210 °C and the touches scatter.
+2. Add a temporary section and restart Klipper:
+   ```ini
+   [z_thermal_adjust nozzle]
+   temp_coeff: 0
+   sensor_type: temperature_combined
+   sensor_list: extruder
+   combination_method: max
+   maximum_deviation: 500
+   min_temp: 0
+   max_temp: 400
+   ```
+3. Home, keep the bed at a fixed temperature, clean the nozzle (`NOZZLE_CLEAN` at 140 °C), move to a clean spot 10 mm above the bed and run:
+   ```
+   Z_THERMAL_ADJUST_CALIBRATE COMPONENT=nozzle CALIBRATION=NOZZLE HEATER=extruder MIN_TEMP=140 MAX_TEMP=200 MEASUREMENTS=6 SAMPLES=3 SAMPLES_RESULT=median
+   ```
+   PRTouch touches at each temperature going up and then down, for about 20 minutes, and a plot is saved in the logs folder. Going up the nozzle measures longer than going down, because the metal lags the thermistor; the fit over both directions cancels that.
+4. Copy the reported `Temperature Coefficient`, without the minus sign, into `thermal_expansion`.
+5. Remove the temporary section and restart **without** `SAVE_CONFIG`. Never keep `[z_thermal_adjust nozzle]` together with `PRINT_TEMP`: the expansion would be compensated twice.
+
 ## Host fan (`macros/host_fan.cfg`)
 
 ```ini
