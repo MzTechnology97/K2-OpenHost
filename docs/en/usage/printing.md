@@ -31,7 +31,7 @@ Leave *Change filament G-code* empty: the slicer's `T<n>` commands go to the CFS
 
 1. Heats bed and chamber (`BED_TEMP`, `CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` waits for a minimum), optional bed heat soak.
 2. Homes the axes that are not homed (`[z_align]` drops the bed to the bottom switch first).
-3. Cleans the nozzle hot over the wastebin (print temperature − 10 °C), cools to the probing temperature (140 °C) with the part fan, cleans again.
+3. Cleans the nozzle hot over the wastebin (print temperature − 10 °C), cleans again at 175 °C while it cools, then cools to the probing temperature (140 °C) with the part fan and cleans a last time.
 4. Adaptive bed mesh and, if enabled, axis twist compensation.
 5. Z home with the nozzle touch (PRTouch) at print temperature.
 6. Heats the nozzle to `EXTRUDER_TEMP`.
@@ -45,6 +45,7 @@ Settings in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 | `variable_offset_DEFAULT` | 0.00 | Fallback Z offset |
 | `variable_hot_clean` | 1 | Clean the nozzle hot before cooling to the probing temperature |
 | `variable_hot_clean_offset` | 10 | Hot clean temperature = print temperature − this |
+| `variable_final_clean_temp` | 175 | Extra clean on the way down to the probing temperature, while residue is still soft. 0 disables |
 | `variable_prtouch_scrub` | 0 | Scrub the nozzle on the plate tab |
 | `variable_adaptive_axis_twist_comp` | 0 | Default of the axis twist switch (`START_PRINT_ATC`) |
 

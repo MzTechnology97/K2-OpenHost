@@ -31,7 +31,7 @@ Lascia vuoto *Change filament G-code*: i comandi `T<n>` dello slicer vanno al CF
 
 1. Scalda piatto e camera (`BED_TEMP`, `CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` attende un minimo), heat soak del piatto opzionale.
 2. Fa l'homing degli assi non ancora referenziati (`[z_align]` porta prima il piatto al finecorsa in basso).
-3. Pulisce il nozzle caldo sopra il cestino (temperatura di stampa − 10 °C), raffredda fino alla temperatura di tastatura (140 °C) con la ventola pezzo, pulisce di nuovo.
+3. Pulisce il nozzle caldo sopra il cestino (temperatura di stampa − 10 °C), lo pulisce ancora a 175 °C mentre si raffredda, poi raffredda fino alla temperatura di tastatura (140 °C) con la ventola pezzo e pulisce un'ultima volta.
 4. Bed mesh adattiva e, se attiva, compensazione della torsione dell'asse.
 5. Homing Z con il tocco del nozzle (PRTouch) alla temperatura di stampa.
 6. Scalda il nozzle a `EXTRUDER_TEMP`.
@@ -45,6 +45,7 @@ Impostazioni in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 | `variable_offset_DEFAULT` | 0.00 | Z offset di riserva |
 | `variable_hot_clean` | 1 | Pulisce il nozzle caldo prima di raffreddarlo alla temperatura di tastatura |
 | `variable_hot_clean_offset` | 10 | Temperatura di pulizia a caldo = temperatura di stampa − questo valore |
+| `variable_final_clean_temp` | 175 | Pulizia in più durante il raffreddamento, quando i residui sono ancora morbidi. 0 la disattiva |
 | `variable_prtouch_scrub` | 0 | Strofina il nozzle sulla linguetta del piatto |
 | `variable_adaptive_axis_twist_comp` | 0 | Valore predefinito dell'interruttore axis twist (`START_PRINT_ATC`) |
 
