@@ -22,8 +22,8 @@ OrcaSlicer 2.5 (alpha since 2026-10-16) loads Python plugins. The **K2-OpenHost 
     - **from the file**: download [`k2_openhost_cfs.py`](https://github.com/MzTechnology97/K2-OpenHost/tree/main/tools/orcaslicer), then OrcaSlicer → **Plugins** → **Install local plugin** → choose the file. OrcaSlicer copies it to `%APPDATA%\OrcaSlicer\orca_plugins\`.
 2. Keep only one copy: a cloud and a local copy declare the same agent and capability names.
 3. Printer preset → **Printer settings → Basic information → Advanced → Printer Agent**: **K2-OpenHost CFS**.
-4. **Print host**: the Moonraker address **with the port**, for example `10.10.1.97:7125`.
-   - **Device UI** (advanced mode): `http://10.10.1.97`, the plain address. The Device tab opens this field when it is set, so it keeps showing Mainsail while the print host carries the port.
+4. **Print host**: the Moonraker address **with the port**, for example `192.168.1.50:7125`.
+   - **Device UI** (advanced mode): `http://192.168.1.50`, the plain address. The Device tab opens this field when it is set, so it keeps showing Mainsail while the print host carries the port.
    - Save the preset.
 5. OrcaSlicer asks permission for the plugin to create a thread and to connect to that address: allow both. The first connection is refused while the question is open; the plugin retries every 2 s.
 6. **Process preset** → switch to **Advanced** mode → **Others** → **Slicing Pipeline Plugin**: add **K2-OpenHost CFS G-code map** and save. Do it in every process preset you use with the K2.
@@ -32,7 +32,7 @@ OrcaSlicer 2.5 (alpha since 2026-10-16) loads Python plugins. The **K2-OpenHost 
     OrcaSlicer runs a slicing-pipeline capability on the exported G-code only when the process preset lists it: installing and enabling the plugin is not enough. The panel and Sync work anyway, which hides the problem. Until the step is listed, the CFS panel shows a warning, and the plugin log has no `G-code map` line.
 
 !!! important "Use the address with the port"
-    OrcaSlicer ties every saved printer to the agent it was added with. A printer saved under the plain address (`10.10.1.97`) stays bound to the built-in Moonraker agent, and selecting the plugin then finds no printer ("target machine was not found"). The address with the port is a new printer for OrcaSlicer, bound to the plugin.
+    OrcaSlicer ties every saved printer to the agent it was added with. A printer saved under the plain address (`192.168.1.50`) stays bound to the built-in Moonraker agent, and selecting the plugin then finds no printer ("target machine was not found"). The address with the port is a new printer for OrcaSlicer, bound to the plugin.
 
 !!! warning "Leave *Use printer agents instead of print hosts* off"
     *Preferences → Developer → Use printer agents instead of print hosts* is a **global** option of OrcaSlicer 2.5-alpha: it changes the print flow and the Device tab of **every** non-Bambu printer, and can break other printers. The plugin does not need it: keep the classic **Upload and print**.

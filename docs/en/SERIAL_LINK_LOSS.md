@@ -32,13 +32,13 @@ Also observed:
 3. **Optional hardware stop:** `estop_on_shutdown: m112` cuts the MCU power rail on an emergency stop, so heaters and motors lose power even if an MCU stopped answering.
 4. **Optional automatic recovery:** `auto_power_cycle: True` power-cycles the MCUs and restarts after a lost MCU link while no print was running, at most once every 10 minutes.
 
-Both options are off by default.
+The profile sets `estop_on_shutdown: m112`; `auto_power_cycle` is off by default.
 
 5. **Dead-link waits fail fast** (kalico-k2pro #113): when the serial thread of an MCU sees its link close, commands waiting for an answer fail with "No communication with MCU" instead of waiting forever. A non-critical MCU such as the Cartographer then goes back to the disconnected state and its reconnect is retried.
 
 ## Bridge crashes and USB reconnects
 
-A crashed bridge restarted by procd within 1.5 s kept Klipper `ready`, also during motion. A USB reconnect needs `serial: /dev/serial/by-id/...` on the host to recover with `FIRMWARE_RESTART`. See the failure tests in [USB bridge](USB_BRIDGE.md#failure-tests).
+A crashed bridge restarted by procd within 1.5 s kept Klipper `ready`, also during motion. After a USB reconnect, `FIRMWARE_RESTART` recovers when the host uses the stable `/dev/k2-*` names, not `/dev/ttyUSBn`. See the failure tests in [USB bridge](USB_BRIDGE.md#failure-tests).
 
 ## Seen live
 

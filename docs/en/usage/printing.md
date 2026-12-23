@@ -50,7 +50,7 @@ Settings in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 | `variable_prtouch_scrub` | 0 | Scrub the nozzle on the plate tab |
 | `variable_adaptive_axis_twist_comp` | 0 | Default of the axis twist switch (`START_PRINT_ATC`) |
 
-The **Axis Twist Compensation** switch in Mainsail (or `START_PRINT_ATC ENABLE=0|1`) turns the calibration at print start on or off. It is skipped when the nozzle probe alone also takes the mesh (no Cartographer): then there is no twist to compensate.
+The **Axis Twist Compensation** switch in Mainsail (installed by helper menu 37) or `START_PRINT_ATC ENABLE=0|1` turns the calibration at print start on or off. It is skipped when the nozzle probe alone also takes the mesh (no Cartographer): then there is no twist to compensate.
 
 The calibration measures one line along X over the print area with Kalico's own two-pass method: all Cartographer points, then all nozzle contacts (`home_samples` per point). The result is the Cartographer's twist map (kalico-k2pro #120, Kalico's mesh-based axis twist compensation). Commands: `PRTOUCH_AXIS_TWIST_COMPENSATION`, `AXIS_TWIST_COMPENSATION_LINE`, `AXIS_TWIST_COMPENSATION_CLEAR` in the [G-code reference](../GCODE_COMMANDS.md#6-calibration). On the reference printer lines at Y=50, 150 and 250 agreed within ±0.016 mm (2026-12-21).
 

@@ -50,7 +50,7 @@ Impostazioni in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 | `variable_prtouch_scrub` | 0 | Strofina il nozzle sulla linguetta del piatto |
 | `variable_adaptive_axis_twist_comp` | 0 | Valore predefinito dell'interruttore axis twist (`START_PRINT_ATC`) |
 
-L'interruttore **Axis Twist Compensation** in Mainsail (o `START_PRINT_ATC ENABLE=0|1`) attiva o disattiva la calibrazione all'avvio della stampa. Viene saltata quando la sola sonda dell'ugello fa anche la mesh (senza Cartographer): allora non c'è torsione da compensare.
+L'interruttore **Axis Twist Compensation** in Mainsail (installato dal menu 37 dell'helper) o `START_PRINT_ATC ENABLE=0|1` attiva o disattiva la calibrazione all'avvio della stampa. Viene saltata quando la sola sonda dell'ugello fa anche la mesh (senza Cartographer): allora non c'è torsione da compensare.
 
 La calibrazione misura una linea lungo X sull'area di stampa con il metodo a due passate di Kalico: prima tutti i punti del Cartographer, poi tutti i contatti dell'ugello (`home_samples` per punto). Il risultato è la mappa di torsione del Cartographer (kalico-k2pro #120, la compensazione della torsione basata su mesh di Kalico). Comandi: `PRTOUCH_AXIS_TWIST_COMPENSATION`, `AXIS_TWIST_COMPENSATION_LINE`, `AXIS_TWIST_COMPENSATION_CLEAR` nel [riferimento G-code](../GCODE_COMMANDS.md#6-calibrazioni). Sulla stampante di riferimento le linee a Y=50, 150 e 250 sono rimaste entro ±0,016 mm (21/12/2026).
 

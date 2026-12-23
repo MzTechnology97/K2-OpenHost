@@ -1,6 +1,6 @@
 # CFS print mapping on K2-OpenHost
 
-Updated: **2026-10-02**.
+Updated: **2026-12-24**.
 
 ## Goal
 
@@ -202,4 +202,4 @@ A two-tool PETG `cubo.gcode` was inspected successfully. With temporary black an
 3. pause/resume with a slot change during a mapped job (the runout swap without a pause is done);
 4. real-time RFID remaining estimate checked against the real spool over a complete print (a complete 18-hour single-colour print is done: 2026-10-06, no errors).
 
-Do not classify the mapped CFS print path as production-ready until those hardware tests are complete.
+Single-colour prints with automatic mapping run every day. Keep a multi-colour print supervised until the tests above are done.

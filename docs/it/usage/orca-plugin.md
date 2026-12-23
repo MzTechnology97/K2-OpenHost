@@ -22,8 +22,8 @@ OrcaSlicer 2.5 (alpha dal 16 ottobre 2026) carica plugin Python. Il plugin **K2-
     - **dal file**: scarica [`k2_openhost_cfs.py`](https://github.com/MzTechnology97/K2-OpenHost/tree/main/tools/orcaslicer), poi OrcaSlicer → **Plugins** → **Install local plugin** → scegli il file. OrcaSlicer lo copia in `%APPDATA%\OrcaSlicer\orca_plugins\`.
 2. Tieni una sola copia: quella dal cloud e quella locale dichiarano lo stesso agente e le stesse funzioni.
 3. Preset stampante → **Printer settings → Basic information → Advanced → Printer Agent**: **K2-OpenHost CFS**.
-4. **Print host**: l'indirizzo di Moonraker **con la porta**, per esempio `10.10.1.97:7125`.
-   - **Device UI** (modalità avanzata): `http://10.10.1.97`, l'indirizzo semplice. La scheda Dispositivo apre questo campo quando è compilato, così continua a mostrare Mainsail mentre l'host di stampa ha la porta.
+4. **Print host**: l'indirizzo di Moonraker **con la porta**, per esempio `192.168.1.50:7125`.
+   - **Device UI** (modalità avanzata): `http://192.168.1.50`, l'indirizzo semplice. La scheda Dispositivo apre questo campo quando è compilato, così continua a mostrare Mainsail mentre l'host di stampa ha la porta.
    - Salva il preset.
 5. OrcaSlicer chiede il permesso perché il plugin crei un thread e si colleghi a quell'indirizzo: consenti entrambi. Il primo collegamento viene rifiutato mentre la domanda è aperta; il plugin riprova ogni 2 s.
 6. **Preset di processo** → passa alla modalità **Avanzata** → **Altro** → **Slicing Pipeline Plugin**: aggiungi **K2-OpenHost CFS G-code map** e salva. Fallo in ogni preset di processo che usi con la K2.
@@ -32,7 +32,7 @@ OrcaSlicer 2.5 (alpha dal 16 ottobre 2026) carica plugin Python. Il plugin **K2-
     OrcaSlicer esegue una funzione slicing-pipeline sul G-code esportato solo se il preset di processo la elenca: installare e attivare il plugin non basta. Pannello e Sync funzionano comunque, e questo nasconde il problema. Finché il passo non è elencato, il pannello CFS mostra un avviso e nel log del plugin non compare nessuna riga `G-code map`.
 
 !!! important "Usa l'indirizzo con la porta"
-    OrcaSlicer lega ogni stampante salvata all'agent con cui è stata aggiunta. Una stampante salvata con l'indirizzo semplice (`10.10.1.97`) resta legata all'agent Moonraker integrato, e scegliendo il plugin non trova nessuna stampante ("target machine was not found"). L'indirizzo con la porta è una stampante nuova per OrcaSlicer, legata al plugin.
+    OrcaSlicer lega ogni stampante salvata all'agent con cui è stata aggiunta. Una stampante salvata con l'indirizzo semplice (`192.168.1.50`) resta legata all'agent Moonraker integrato, e scegliendo il plugin non trova nessuna stampante ("target machine was not found"). L'indirizzo con la porta è una stampante nuova per OrcaSlicer, legata al plugin.
 
 !!! warning "Lascia spento *Use printer agents instead of print hosts*"
     *Preferences → Developer → Use printer agents instead of print hosts* è un'opzione **globale** di OrcaSlicer 2.5-alpha: cambia il flusso di stampa e la scheda Device di **tutte** le stampanti non Bambu, e può guastare altre stampanti. Al plugin non serve: tieni il classico **Upload and print**.

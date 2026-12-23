@@ -16,7 +16,7 @@
 | Voce | Requisito |
 | --- | --- |
 | Computer | Raspberry Pi 4, Pi 5 o **Compute Module 5** con almeno 2 GB di RAM. La macchina di riferimento è una CM5 (8 GB di RAM, 32 GB di eMMC) su una Waveshare CM5-IO-BASE-A, raffreddata dal Waveshare CM5-FAN-3007-B-5V (dissipatore all-in-one, ventola PWM a 4 pin). Va bene anche qualsiasi computer Debian/Ubuntu a 64 bit. |
-| Sistema | **Raspberry Pi OS Lite (64-bit)**, Debian 12 bookworm. |
+| Sistema | **Raspberry Pi OS Lite (64-bit)**. L'installazione completa è provata su Debian 13 (trixie) e Debian 12 (bookworm) puliti; l'host di riferimento usa Debian 12. |
 | Memoria | microSD o eMMC, 16 GB o più. |
 | Alimentazione | L'alimentatore ufficiale della scheda. Una tensione insufficiente causa disconnessioni casuali. |
 | USB | Una porta libera per il cavo della T113. Su una scheda base per CM5 la T113 dovrebbe essere da sola sul suo controller USB (vedi [Hardware host](../HOST.md#usb)). |

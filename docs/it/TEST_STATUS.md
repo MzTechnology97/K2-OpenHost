@@ -1,6 +1,6 @@
 # Stato dei test
 
-Ultimo aggiornamento: 23/12/2026.
+Ultimo aggiornamento: 24/12/2026.
 
 La K2 Pro di riferimento (host CM5, una CFS) stampa ogni giorno con K2-OpenHost. Questa pagina elenca cosa è verificato su quella stampante e cosa resta aperto. Sono ancora sperimentali solo il firmware CFS modificato e il plugin di OrcaSlicer. Le procedure dei test aperti sono nel [piano dei test hardware](HARDWARE_TEST_PLAN.md).
 
@@ -9,6 +9,7 @@ La K2 Pro di riferimento (host CM5, una CFS) stampa ogni giorno con K2-OpenHost.
 | Area | Cosa funziona | Prima verifica |
 | --- | --- | --- |
 | Host | Kalico, Moonraker e Mainsail sul CM5 (AArch64); all'avvio Klipper aspetta i canali seriali della K2; dopo un riavvio del CM5 torna tutto da solo in circa 15 s | 03/10/2026 |
+| Installazione completa su un host pulito | *Full install* dell'helper in container Debian 13 (trixie) e 12 (bookworm) puliti, x86_64, senza stampante: arriva in fondo, Mainsail e Moonraker rispondono, Klipper carica il profilo fino alle porte seriali mancanti, una seconda esecuzione non cambia nulla | 24/12/2026 |
 | Collegamento USB con il T113 | Tre canali seriali a USB 2.0 High-Speed (MCU principale, MCU ugello, RS-485). Su stampe lunghe: nessun byte perso nei bridge del T113, nessun errore CRC, circa un timeout RS-485 ogni 100.000 richieste, sempre recuperato. Misure in [Bridge USB](USB_BRIDGE.md) | 05/10/2026 |
 | Movimento e homing | Movimenti CoreXY, homing X/Y sensorless, Z con PRTouch, motori X/Y/E a circuito chiuso senza errori | 03/10/2026 |
 | Allineamento Z sul finecorsa inferiore (`z_align`) | Al primo tentativo ogni volta, delta 0, a 16 micropassi su Z. La stampante di riferimento ora lavora senza, perché è sotto UPS (vedi [Configurazione](reference/configuration.md)) | 03/10/2026 |
@@ -43,6 +44,7 @@ La K2 Pro di riferimento (host CM5, una CFS) stampa ogni giorno con K2-OpenHost.
 - **Rilevamento della CFS con RS-485 assente all'avvio di Klipper** (kalico-k2pro #24): coperto dai test, non visto dal vivo.
 - **Firmware della CFS**: R4 fino all'esaurimento completo di una bobina; letture Bambu con CFG6 e tempi RFID originali.
 - **HelixScreen 1.0.6-k2oh.8** sullo schermo: elenco dei filamenti da Kalico e salvataggio di un filamento nuovo, scheda touch con la configurazione fissa, fase di carico e scarico nella pagina CFS, scheda della bobina esterna, esclusione di un oggetto dalla mappa del piatto, scheda di recupero, aggiornamento dall'app e `k2oh-setup helix-restore` (T6).
+- **Installazione completa su una scheda nuova**: Raspberry Pi OS, installazione completa, slot B da un'immagine appena costruita, prima stampa. L'installazione completa da sola è controllata solo in container.
 - **Mappatura dal fork di OrcaSlicer di Jacob10383**: i suoi campi corrispondono allo stato della Box, non provato in stampa.
 - **Firmware MCU Kalico**: `z_align` nativo (spento sulla stampante di riferimento) e `mcu-kalico restore` verso i file Creality; il LIS2DW su SPI hardware (`spi_bus: spi1`).
 - **Protezioni CFS** (kalico-k2pro #112): una CFS scollegata durante una stampa (pausa, `RESUME` dopo la riconnessione) e un conflitto di corsia nell'hub; coperte dai test, non viste dal vivo.

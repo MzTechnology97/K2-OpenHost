@@ -1,6 +1,6 @@
 # K2-OpenHost roadmap
 
-Updated: 2026-12-23.
+Updated: 2026-12-24.
 
 ## Done
 
@@ -17,14 +17,14 @@ Updated: 2026-12-23.
 - The motor parameter API for the closed-loop X/Y motors and the [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning) plugin.
 - Load-cell pressure advance measurement and adaptive pressure advance (experimental).
 - Nozzle cleaning for the H2D wiper wastebin mod.
+- The helper's full install on clean Debian 12 and 13 systems, repeated by CI on every change and every week.
 
 ## Next
 
-- **HelixScreen 1.0.6-k2oh.8**: the filament list straight from Kalico, the CFS recovery card, Orca preset names; then the screen checks in the [test plan](HARDWARE_TEST_PLAN.md) (T6). The fork has its own [roadmap](https://github.com/MzTechnology97/helixscreen/blob/k2-openhost/docs/k2-openhost/ROADMAP.md) (Italian).
+- **HelixScreen 1.0.6-k2oh.8**, on the reference printer since 2026-11-01: the screen checks in the [test plan](HARDWARE_TEST_PLAN.md) (T6). The fork has its own [roadmap](https://github.com/MzTechnology97/helixscreen/blob/k2-openhost/docs/k2-openhost/ROADMAP.md) (Italian).
 - **The remaining print tests**: a two-colour print, a pause with a slot change, power-loss recovery on a printer without a UPS, the Cartographer as the only probe.
 - **CFS firmware**: R4 through a complete spool runout, then decide whether it replaces R3 as the reference.
-- **A new slot B image and a full release**, so a fresh install gets the HelixScreen fork, `k2oh-setup helix-update` and the current programs without extra steps.
-- **A second printer**: a complete install on a fresh host, following only the docs.
+- **A second printer**: the whole path, new host and slot B included, following only the docs.
 - **Kalico MCU firmware**: native `z_align` and a restore to Creality's files on hardware, before it stops being experimental.
 - **k2-motor-tuning**: the one-click run and the limit search on hardware.
 

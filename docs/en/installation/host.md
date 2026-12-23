@@ -8,12 +8,12 @@ No Linux experience is needed: every command can be copied and pasted.
 2. **Choose device:** your board (Raspberry Pi 5, CM5, ...).
 3. **Choose OS:** *Raspberry Pi OS (other)* → **Raspberry Pi OS Lite (64-bit)**. Lite has no desktop and leaves more resources to Klipper.
 4. **Choose storage:** the microSD card, or the CM5 eMMC through `rpiboot`.
-5. **Next** → **Edit settings**:
+5. Fill in the customisation (*Edit settings* in older Imager versions):
     - **hostname:** `k2host` (Mainsail will be at `http://k2host.local/`);
     - **username and password:** for example `pi` and a password you will remember;
     - **Wi-Fi** (if you do not use Ethernet) and your country;
     - **Services:** **Enable SSH** with password authentication.
-6. **Save**, **Yes**, wait for the write to finish.
+6. Write the card and wait for the end of the verification.
 
 ## First boot and SSH
 
@@ -56,7 +56,7 @@ Type `1` (**Full install**) and confirm. During the install:
 | Allow nginx to reach `/home/pi/mainsail`? | Lets the web server read Mainsail in your home folder | Yes |
 | Move it aside and clone ...? | A folder with the same name exists; it is renamed, never deleted | Yes |
 
-The full install takes 10–30 minutes and ends with a summary showing the Mainsail address. Without questions: `helper.sh --yes install full`.
+The full install takes 10–30 minutes and ends with a summary: the Mainsail address and the next steps. Without questions: `helper.sh --yes install full`.
 
 ## What the full install puts on the host
 
@@ -70,7 +70,7 @@ The full install takes 10–30 minutes and ends with a summary showing the Mains
 | Full install extras | Moonraker timelapse and Klippain Shake&Tune |
 | Automatic health check | The doctor after every boot and apt change, reported in the Klipper console |
 
-Optional components from the menu: Cartographer3D, Crowsnest (with the Creality camera fix), host MCU `[mcu rpi]`, Spoolman, Mobileraker, OctoEverywhere, the CM5 fan from Klipper (menu 36). See the [menu reference](../helper/menu.md).
+Optional components from the menu: Cartographer3D, Crowsnest (with the Creality camera fix), host MCU `[mcu rpi]`, Spoolman, Mobileraker, OctoEverywhere, the CM5 fan from Klipper (menu 36), the axis twist switch in Mainsail (menu 37). See the [menu reference](../helper/menu.md).
 
 ## Reboot once
 
@@ -78,7 +78,16 @@ Optional components from the menu: Cartographer3D, Crowsnest (with the Creality 
 sudo reboot
 ```
 
-This applies the serial-port groups given to your user. Reconnect with `ssh` after a minute, then continue with [2. Prepare the printer](printer.md).
+This applies the serial-port groups given to your user. Reconnect with `ssh` after a minute.
+
+## Check the host
+
+Open `http://k2host.local/`: Mainsail loads and says that Klipper is not connected. That is expected, because the printer is not there yet:
+
+- `klipper.service` waits 60 s for the three K2 channels, stops and tries again, until the printer answers;
+- `./helper.sh doctor` marks the *T113 USB gadget* section and Klipper in red; everything under *Host* and *Software*, Moonraker and nginx must be green.
+
+Then continue with [2. Prepare the printer](printer.md).
 
 ## Your configuration is never overwritten
 

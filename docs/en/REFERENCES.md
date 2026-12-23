@@ -31,7 +31,8 @@ K2-OpenHost is an integration and hardware-validation project. It intentionally 
 - **Klippain / ShakeTune** project and contributors — resonance-measurement/analysis tooling; a real OpenHost resonance test was completed successfully with this tooling.
 - **mainsail-crew/mainsail** and contributors — web UI used during OpenHost development.
 - **Moonraker / Arksine** and contributors — API/update-manager layer between Kalico and Mainsail.
-- **prestonbrown/helixscreen** — HelixScreen UI project considered for the T113 display side.
+- **prestonbrown/helixscreen** — HelixScreen, the touch UI on the printer's screen; K2-OpenHost runs its own fork of it.
+- **pedrolamas/klipper-virtual-pins** — the Mainsail switch for the axis twist calibration, installed unchanged.
 
 ## K2-OpenHost repositories
 
@@ -41,7 +42,12 @@ K2-OpenHost is an integration and hardware-validation project. It intentionally 
 - `MzTechnology97/kalico-k2pro` — Kalico fork integrating the K2 Pro runtime and validated extras.
 - `MzTechnology97/cartographer3d-plugin-k2openhost` — former Cartographer fork, archived on 2026-10-04 in favour of the official plugin.
 - `MzTechnology97/k2-improvements` — preserved/reference fork in the upstream K2-improvements lineage.
-- `MzTechnology97/mainsail-k2openhost` — Mainsail fork reserved for K2-OpenHost UI work while retaining upstream authorship.
+- `MzTechnology97/mainsail-k2openhost` — Mainsail fork with the CFS and motors panels, retaining upstream authorship.
+- `MzTechnology97/helixscreen` — HelixScreen fork for the K2's screen.
+- `MzTechnology97/k2-openhost-installer-helper` — installs and maintains the host and the T113 side.
+- `MzTechnology97/ha-k2-openhost` — Home Assistant integration and card for the CFS.
+- `MzTechnology97/k2-motor-tuning` — tuning of the closed-loop X/Y motors.
+- `MzTechnology97/k2-cfs-rfid-tools` — experimental CFS firmware and RFID tools.
 - `MzTechnology97/k2-openhost-firmware-tools` — read-only peripheral firmware inventory, comparison and live probing tools for K2-OpenHost.
 
 ## Attribution rule

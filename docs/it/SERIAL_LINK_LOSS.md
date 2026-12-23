@@ -32,13 +32,13 @@ Osservato inoltre:
 3. **Arresto hardware opzionale:** `estop_on_shutdown: m112` toglie l'alimentazione alle MCU con l'arresto di emergenza, così riscaldatori e motori restano senza corrente anche se una MCU ha smesso di rispondere.
 4. **Recupero automatico opzionale:** `auto_power_cycle: True` esegue un ciclo di alimentazione delle MCU e riavvia dopo la perdita del collegamento con una MCU mentre nessuna stampa era in corso, al massimo una volta ogni 10 minuti.
 
-Entrambe le opzioni sono spente di default.
+Il profilo imposta `estop_on_shutdown: m112`; `auto_power_cycle` è spento di default.
 
 5. **Le attese su un collegamento morto falliscono subito** (kalico-k2pro #113): quando il thread seriale di una MCU vede chiudersi il collegamento, i comandi in attesa di risposta falliscono con "No communication with MCU" invece di aspettare per sempre. Una MCU non critica come il Cartographer torna allo stato scollegato e la riconnessione viene ritentata.
 
 ## Crash dei bridge e riconnessioni USB
 
-Un bridge caduto e riavviato da procd entro 1,5 s ha lasciato Klipper `ready`, anche durante il moto. Per riprendersi con `FIRMWARE_RESTART` dopo una riconnessione USB, l'host deve usare `serial: /dev/serial/by-id/...`. Vedi i test di guasto in [Bridge USB](USB_BRIDGE.md#test-di-guasto).
+Un bridge caduto e riavviato da procd entro 1,5 s ha lasciato Klipper `ready`, anche durante il moto. Dopo una riconnessione USB, `FIRMWARE_RESTART` basta se l'host usa i nomi stabili `/dev/k2-*` e non `/dev/ttyUSBn`. Vedi i test di guasto in [Bridge USB](USB_BRIDGE.md#test-di-guasto).
 
 ## Visto dal vivo
 

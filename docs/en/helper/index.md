@@ -22,14 +22,14 @@ Every menu entry is also a command, for scripts and remote sessions:
 | --- | --- | --- |
 | `install full` | 1 | Core install plus Moonraker timelapse and Shake&Tune |
 | `install core` | 2 | Host preparation, Kalico, K2 Pro configuration, Moonraker, Mainsail |
-| `install <part>` | 3–15, 36 | `system`, `kalico`, `config`, `moonraker`, `mainsail`, `cartographer`, `shaketune`, `timelapse`, `crowsnest`, `creality-cam`, `host-fan`, `hostmcu`, `spoolman`, `mobileraker`, `octoeverywhere` |
+| `install <part>` | 3–15, 36, 37 | `system`, `kalico`, `config`, `moonraker`, `mainsail`, `cartographer`, `shaketune`, `timelapse`, `crowsnest`, `creality-cam`, `host-fan`, `hostmcu`, `virtual-pins`, `spoolman`, `mobileraker`, `octoeverywhere` |
 | `update` | 17 | Kalico, Moonraker and Mainsail |
 | `doctor` | 16 | Read-only health check |
 | `health` | — | Doctor with the report in the Klipper console |
 | `config diff` | 18 | Your configuration against the K2 profile |
 | `config serial-names` | 19 | Stable `/dev/k2-*` serial names in `printer.cfg` |
 | `backup` / `restore` | 20 / 21 | Configuration backups in `~/k2-openhost-backups` |
-| `t113 <command>` | 23–33 | `check`, `install`, `status`, `boot-b`, `commit`, `boot-a`, `host [IP]`, `mcu-fw <args>`, `link`, `update [--revert]`, `timezone` |
+| `t113 <command>` | 23–33, 41–44 | `check`, `install`, `status`, `boot-b`, `commit`, `boot-a`, `host [IP]`, `mcu-fw <args>`, `link`, `update [--revert]`, `timezone`, `mcu-kalico build\|download\|flash\|restore` |
 | `release status` / `release apply [--t113]` | 34 / 35 | Compare with and apply the validated release |
 | `experimental-cfs` | 40 | Experimental CFS firmware menu |
 

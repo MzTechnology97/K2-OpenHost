@@ -12,14 +12,14 @@ Direct ConfigFS configuration has been verified with **three simultaneous serial
 - `gser.usb1` -> `/dev/ttyGS1`
 - `gser.usb2` -> `/dev/ttyGS2`
 
-The CM5/external host sees the same composite device as three `usbserial_generic` interfaces, currently mapped to `/dev/ttyUSB0..2`. Enumeration is USB 2.0 High-Speed (**480M**).
+The CM5/external host sees the same composite device as three `usbserial_generic` interfaces, which the helper's udev rule names `/dev/k2-main`, `/dev/k2-nozzle` and `/dev/k2-rs485`. Enumeration is USB 2.0 High-Speed (**480M**).
 
 ## Verified mapping
 
 ```text
-/dev/ttyUSB0 <-> ttyGS0 <-> ttyS2 <-> Main MCU
-/dev/ttyUSB1 <-> ttyGS1 <-> ttyS3 <-> Nozzle MCU
-/dev/ttyUSB2 <-> ttyGS2 <-> ttyS5 <-> RS-485 / CFS / closed-loop
+/dev/k2-main   <-> ttyGS0 <-> ttyS2 <-> Main MCU
+/dev/k2-nozzle <-> ttyGS1 <-> ttyS3 <-> Nozzle MCU
+/dev/k2-rs485  <-> ttyGS2 <-> ttyS5 <-> RS-485 / CFS / closed-loop
 ```
 
 Main, Nozzle and RS-485 operate at 230400 baud in the validated configuration.
@@ -30,7 +30,7 @@ The three gadget serial functions are now intentionally dedicated to the origina
 
 A fourth Cartographer channel was prototyped through a custom MUX/DEMUX path. The experiment demonstrated that live Cartographer MCU data could traverse the T113 and service-port gadget, but reset/re-enumeration changed the T113-side PTY and added unnecessary reconnect complexity.
 
-The project therefore **does not plan to use `ttyGS3` / `/dev/ttyUSB3` for Cartographer in the final architecture**. Cartographer should connect directly to the CM5 USB host and use a persistent `/dev/serial/by-id/...` path.
+The project therefore **does not plan to use `ttyGS3` / `/dev/ttyUSB3` for Cartographer in the final architecture**. Cartographer connects directly to the host's USB as `/dev/k2-cartographer`.
 
 ## Process ownership requirement
 
@@ -48,7 +48,7 @@ one process: ttyGS2 <-> ttyS5
 
 Do not run the old Cartographer MUX on GS2 at the same time.
 
-The same rule holds on the host: Klipper must be the only process that opens `/dev/ttyUSB0/1/2`. On 2026-10-05, after a CM5 reboot, the MUX's host demux (`k2-openhost-demux.service`, started by hand) read `/dev/ttyUSB2` next to Klipper. Of 90 bytes returned by the bus, Klipper got 13: RS-485 stayed `lost` and the CFS and motors did not answer. The demux has been removed. [Installer helper PR #8](https://github.com/MzTechnology97/k2-openhost-installer-helper/pull/8) makes `doctor` report other readers of the channels and adds `scripts/system.sh retire-demux`.
+The same rule holds on the host: Klipper must be the only process that opens the three channels. On 2026-10-05, after a CM5 reboot, the MUX's host demux (`k2-openhost-demux.service`, started by hand) read `/dev/ttyUSB2` next to Klipper. Of 90 bytes returned by the bus, Klipper got 13: RS-485 stayed `lost` and the CFS and motors did not answer. The demux has been removed. [Installer helper PR #8](https://github.com/MzTechnology97/k2-openhost-installer-helper/pull/8) makes `doctor` report other readers of the channels and adds `scripts/system.sh retire-demux`.
 
 ## Role-switch caveat
 
@@ -72,7 +72,7 @@ This separation keeps the CM5 as the planner/Python host while the T113 acts as 
 
 ## Validated downstream use
 
-Using these three channels, the real K2 Pro has now completed external-host tests for:
+The [T113 bootstrap](T113_BOOTSTRAP.md) starts the gadget and the bridges at every boot of slot B; the reference printer has printed every day on it since 2026-10-06. The first external-host tests over these channels covered:
 
 - Main + Nozzle MCU simultaneous sessions;
 - closed-loop X/Y motor communication;
@@ -87,6 +87,4 @@ Using these three channels, the real K2 Pro has now completed external-host test
 ## Not yet proven
 
 - The physical USB topology of every internal connector is not fully mapped for every K2 variant.
-- Persistent boot packaging: the [T113 bootstrap](T113_BOOTSTRAP.md) starts the gadget and bridges at every boot of slot B; running on the reference printer since 2026-10-06. Slot B's gadget has other `/dev/serial/by-id` names than the stock one; the host uses the udev names `/dev/k2-main`, `/dev/k2-nozzle`, `/dev/k2-rs485`.
 - The gadget transport was validated on stock firmware 1.1.0.94. On other firmware releases the T113 USB gadget (OTG) mode is not guaranteed.
-- Cartographer direct-USB validation is a separate remaining milestone and is not provided by the three gadget channels.

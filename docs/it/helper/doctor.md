@@ -28,6 +28,7 @@ Le righe rosse `✘` dicono cosa non va e come correggerlo. Le più comuni:
 | `the K2 gadget (0525:a4a6) is not connected` | Cavo dati nella porta Micro-USB **di servizio** della K2; bridge della T113 attivi (slot B avviato); `lsusb` deve elencare *Linux-USB Serial Gadget*. |
 | `interface .. is /dev/ttyUSBx but printer.cfg uses ...` | Menu 19 (nomi seriali stabili), poi riavvia Klipper. |
 | `process … also uses /dev/ttyUSBx` | Un secondo lettore prende byte destinati a Klipper: ferma quel processo. Per il vecchio demux di Cartographer: `scripts/system.sh retire-demux`. |
+| `Klipper is not connected to Moonraker` | La stampante non è collegata o lo slot B non è in funzione: sistema prima le righe *T113 USB gadget*. Se sono verdi, leggi `klippy.log`. |
 | `RS-485 link LOST` | Nessuna risposta sull'RS-485: altri lettori, bridge RS-485 della T113, alimentazione del CFS. |
 
 Quando chiedi aiuto, allega l'output del doctor e `~/printer_data/logs/klippy.log`.

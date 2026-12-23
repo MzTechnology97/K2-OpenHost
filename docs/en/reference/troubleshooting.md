@@ -10,8 +10,8 @@ Find your symptom, check the cause, apply the fix. Start with `./helper.sh docto
 | Seen | Cause | Fix |
 | --- | --- | --- |
 | `lsusb` has no `0525:a4a6` | Cable in the wrong port, charge-only cable, or the T113 is not on slot B | Data cable in the T113 **service** Micro-USB port ([photo](../getting-started/requirements.md#where-the-service-micro-usb-port-is)); `./helper.sh t113 status` must show slot B |
-| `0525:a4a6` present, no `/dev/k2-*` | udev rule missing | Helper menu 19 (serial names) |
-| `0525:a4a6` present, no `/dev/ttyUSB*` either | `usbserial` did not claim the gadget | `sudo sh ~/k2-openhost-t113-bootstrap/host/k2oh-host-usbserial install` |
+| `0525:a4a6` present, no `/dev/k2-*` | udev rule missing | Helper menu 3 (host preparation): it installs the rule |
+| `0525:a4a6` present, no `/dev/ttyUSB*` either | `usbserial` did not claim the gadget | Helper menu 3, which makes the binding permanent |
 | Gadget appears and disappears | Loose or poor cable, cable under strain | Use a short, good **90° data cable** and secure it |
 | After a kernel update nothing works | New kernel without `usbserial` | `modinfo -k <version> usbserial`; the health check warns about it after apt |
 
