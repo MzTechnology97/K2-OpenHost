@@ -1,6 +1,6 @@
 # G-code commands added by K2-OpenHost
 
-Updated: **2026-10-21**. [Italiano](../it/GCODE_COMMANDS.md)
+Updated: **2026-12-23**. [Italiano](../it/GCODE_COMMANDS.md)
 
 This page lists every G-code command that K2-OpenHost adds to Kalico, grouped by type. They come from two places:
 - the K2 modules of [kalico-k2pro](https://github.com/MzTechnology97/kalico-k2pro) (`klippy/extras`), branch `k2-pro-openhost`;
@@ -37,11 +37,11 @@ The standard Klipper and Kalico commands (`G28`, `PID_CALIBRATE`, `BED_MESH_CALI
 | `T0`, `T1`, … ⚠ | `[FLUSH=1]` | Selects a tool. During a print started with a filament map, the tool goes to the mapped slot; otherwise it uses the tool-to-slot assignment kept for HelixScreen. If a different filament is loaded, it runs a full change (cut, unload, load, purge at the wastebin; `FLUSH=0` skips the purge). If the print's map has no slot for that tool, the print pauses so you can choose one. |
 | `BOX_SELECT_SLOT` ⚠ | `SLOT=<n>` `[FLUSH=1]` | Full change to a physical slot: cut and unload the current filament, load the new one and purge it at the wastebin. `FLUSH=0` skips the purge. |
 | `BOX_LOAD` ⚠ | `[SLOT=0]` | Feeds the filament of a slot to the toolhead and starts tracking it. It does not cut or purge: use it when the hotend is empty. If the slot is already loaded, it only resumes tracking. |
-| `BOX_UNLOAD` ⚠ | `[MANUAL=0]` | Full unload of the loaded filament: heats, homes if needed, cuts, moves to the wastebin and pulls the filament back into the CFS, then turns the heater off. It also handles the external spool. `MANUAL=1` only pulls the filament back into the CFS, without heating or cutting. |
+| `BOX_UNLOAD` ⚠ | `[MANUAL=0]` | Full unload of the loaded filament: heats, homes if needed, cuts, moves to the wastebin and pulls the filament back into the CFS, cleans the nozzle, then turns the heater off. It also handles the external spool. `MANUAL=1` only pulls the filament back into the CFS, without heating or cutting. |
 | `BOX_CUT` ⚠ | `[FORCE=0]` | Moves to the cutter and cuts the filament. Without `FORCE=1` it skips the cut when the sensor sees no filament. Needs `cut_pos_x` in `[box]` (see `CALIBRATE_CUT_POS`). |
 | `BOX_BUFFER_RETRACT` | — | Runs only the buffer retract phase of the CFS feeding the loaded slot. |
 | `BOX_GO_TO_WASTEBIN` ⚠ | — | Moves the toolhead to the wastebin (purge chute). |
-| `NOZZLE_CLEAN` ⚠ | — | Goes to the wastebin and wipes the nozzle on the cleaning pad, with reduced speed and acceleration. The previous motion limits are restored afterwards. |
+| `NOZZLE_CLEAN` ⚠ | — | Goes to the wastebin and wipes the nozzle on the cleaning pad, with reduced speed and acceleration. The previous motion limits are restored afterwards. With the H2D wiper options in `[box]` it also scrapes over the wiper (see [Nozzle cleaning](usage/nozzle-cleaning.md)). |
 | `BOX_NOZZLE_CLEAN` ⚠ | — | Same as `NOZZLE_CLEAN` (name used by HelixScreen). |
 
 ## 2. CFS: print start and filament mapping
@@ -134,7 +134,12 @@ HelixScreen and Creality's own tools send the stock K2 commands. K2-OpenHost acc
 | `PRTOUCH_HOME` ⚠ | `[PRINT_TEMP]` `[SAMPLES]` `[TRAVEL_SPEED]` `[Z_HOP]` … | Z home with several touches of the nozzle (pressure sensor): more accurate than a single `G28 Z`. With `PRINT_TEMP` it compensates the nozzle's thermal expansion at that temperature. |
 | `PRTOUCH_SCRUB` ⚠ | — | Finds the flexible tab at the back of the bed and scrubs the nozzle on it before probing. |
 | `PRTOUCH_SCAN_CALIBRATE` ⚠ | `[MODEL=default]` `[SAMPLES]` … | Calibrates the Cartographer scan model, using the nozzle touch as Z=0. Needs Cartographer. |
-| `PRTOUCH_AXIS_TWIST_COMPENSATION` ⚠ | `[SAMPLES]` `[LIFT_SPEED]` … | Measures X axis twist by comparing Cartographer scans with nozzle touches. Needs Cartographer. |
+| `PRTOUCH_AXIS_TWIST_COMPENSATION` ⚠ | `[AXIS=X]` `[START]` `[END]` `[SAMPLE_COUNT]` … | Measures the axis twist along one line, Cartographer scans against nozzle contacts (`home_samples` per point), and stores it as the Cartographer's twist map. Runs `AXIS_TWIST_COMPENSATION_LINE` with the nozzle probe as reference. Needs Cartographer. |
+| `AXIS_TWIST_COMPENSATION_LINE` ⚠ | `PROBE=<target>` `REFERENCE_PROBE=<name>` `[AXIS=X\|Y]` `[START]` `[END]` `[LINE]` `[SAMPLE_COUNT=5]` | One line with Kalico's two-pass calibration (target probe, then reference probe); the result is the target's map, constant across the other axis and held at its end values outside the line. A failed pass restores the previous map. `SAVE_CONFIG` keeps it. |
+| `AXIS_TWIST_COMPENSATION_CLEAR` | `[PROBE=<name>]` | Drops the active twist map of one probe, or of all. `START_PRINT` calls it before calibrating. |
+| `TEST_PRESSURE_ADVANCE` ⚠ | `[HIGH_FLOW]` `[FLOWS=<f>,<f>,…]` `[MAX_FLOW]` `[SLOW_FLOW]` `[PURGE_LENGTH]` … | Experimental, `[pa_tester]` with the [Kalico MCU firmware](KALICO_MCU.md): extrudes in place and measures pressure advance per flow with the nozzle load cell; reports the fitted curve and an OrcaSlicer model. Applies nothing. Nozzle hot, above the bed. |
+| `PA_CALIBRATE` ⚠ | as `TEST_PRESSURE_ADVANCE` | Same test, then applies the result. |
+| `SET_PRESSURE_ADVANCE` | `ADVANCE` `[FLOW_EXPONENT=0]` `[MIN_FLOW]` `[MAX_FLOW]` `[SMOOTH_TIME]` | Kalico's command with flow-dependent pressure advance: `ADVANCE × flow^-FLOW_EXPONENT`. `FLOW_EXPONENT=0` is a single value. While a curve is active a plain `ADVANCE=` is ignored. See [Printing](usage/printing.md#adaptive-pressure-advance-experimental). |
 | `BEDPID` ⚠ (macro) | — | PID tuning of the bed at 100 °C, then `SAVE_CONFIG` (restarts Klipper). |
 | `NOZZLE_PID` ⚠ (macro) | — | PID tuning of the nozzle at 230 °C with the part fan on, then `SAVE_CONFIG`. |
 | `NOZZLE_PID_HIGH` ⚠ (macro) | — | Same at 280 °C, for high-temperature filaments. |
@@ -155,6 +160,12 @@ The X, Y and E motors of the K2 Pro are closed-loop motors with their own contro
 | `MOTOR_READ_PARAM` | `PARAM=<name>` | Reads one motor parameter, e.g. `PARAM=x_param_stall_cur_A`. |
 | `MOTOR_FLASH_PARAM` ⚠ | `PARAM=<name>` `[VALUE]` `[COMMIT=0]` | Writes one motor parameter and checks it. Without `COMMIT=1` the value is only live until the motor restarts; with `COMMIT=1` it is saved in the motor's flash. Service use only. |
 | `MOTOR_READ_ALL_PIN_IO` | — | Reads the step, direction and stall lines of the motors. |
+| `MOTOR_PARAM_GET` | `AXIS=X\|Y\|E` `PARAM=<name\|id>` | Reads one controller parameter from RAM and flash, with its bounds when writable. |
+| `MOTOR_PARAM_DUMP` | `[AXIS=XYE]` `[FLASH=1]` `[SAVE=0]` | Reads every parameter into the status cache and prints them; `SAVE=1` also writes a backup file. Refused while printing. |
+| `MOTOR_PARAM_SET` ⚠ | `AXIS=X\|Y\|XY` `PARAM=<name\|id>` `VALUE=<number>` `[EXPERIMENTAL=1]` | Writes one allow-listed X/Y parameter to RAM, inside host bounds, after a backup. Idle only; X and Y must be homed again afterwards. See [Motor tuning](MOTOR_TUNING.md). |
+| `MOTOR_PARAM_RESTORE` ⚠ | `[AXIS=XY]` | Writes the boot values back (`[motor_control]` override, else the motor's flash value). |
+| `MOTOR_TELEMETRY_START` | `AXIS=<X\|Y\|E\|XY…>` `[SIGNALS=all]` `[DURATION=10]` `[RATE=100]` | Samples controller signals in the background, outside prints. |
+| `MOTOR_TELEMETRY_STOP` | `[NAME=<suffix>]` | Stops sampling and writes `/tmp/motor_telemetry-<suffix>.csv`. |
 
 ## 8. Power-loss recovery
 
@@ -219,7 +230,7 @@ The other `BOX_RFID_DIAG_*` commands (`READ`, `READ_AUTH_A`, `POLL`, `STOCK_CAPT
 
 | Command | Parameters | What it does |
 | --- | --- | --- |
-| `START_PRINT` ⚠ | `[BED_TEMP=60]` `[EXTRUDER_TEMP=220]` `[CHAMBER_TEMP=0]` `[MIN_CHAMBER_TEMP]` `[MATERIAL]` `[SOAK_TIME]` `[ATC]` | Start of a print, called from the slicer start G-code: heats bed and chamber, optional heat soak, homes, cleans the nozzle hot over the wastebin and again at the probing temperature, adaptive bed mesh and axis twist compensation, Z home with the nozzle touch at print temperature, then heats the nozzle. |
+| `START_PRINT` ⚠ | `[BED_TEMP=60]` `[EXTRUDER_TEMP=220]` `[CHAMBER_TEMP=0]` `[MIN_CHAMBER_TEMP]` `[MATERIAL]` `[SOAK_TIME]` `[ATC]` | Start of a print, called from the slicer start G-code: resets an adaptive pressure advance curve, heats bed and chamber, optional heat soak, homes, cleans the nozzle hot over the wastebin and again at the probing temperature, adaptive bed mesh and axis twist compensation, Z home with the nozzle touch at print temperature, then heats the nozzle. |
 | `END_PRINT` ⚠ | — | End of a print: retracts if the nozzle is hot, turns heaters and fans off, raises Z and parks at the wastebin. |
 | `PAUSE` ⚠ | `[SKIP_RETRACT_WIPE=0]` | Pause: saves the temperature to resume at, lowers the nozzle to 140 °C, retracts and wipes, raises Z, cleans and parks at the wastebin, turns the part cooling off. |
 | `RESUME` ⚠ | `[VELOCITY]` | Resume: finishes any interrupted CFS operation, heats and primes at the wastebin, restores the fans and returns to the print. |
@@ -229,7 +240,7 @@ The other `BOX_RFID_DIAG_*` commands (`READ`, `READ_AUTH_A`, `POLL`, `STOCK_CAPT
 | `LUBRICATE_RAILS` ⚠ | `[ITERATIONS=1]` `[SPEED=500]` | Moves the head corner to corner over the whole bed to spread the rail lubricant. |
 | `LINE_PURGE` ⚠ | — | KAMP purge line next to the printed objects. |
 | `STATUS_MSG` | `MSG=<text>` `[TYPE]` `[PREFIX]` `[DISPLAY]` | Shows a message in the console and on the display. |
-| `START_PRINT_ATC` | `[ENABLE=0\|1]` | Axis twist calibration at print start on or off, saved across restarts (also the **Axis Twist Compensation** switch in Mainsail); without `ENABLE` it shows the state. Skipped when PRTouch is the probe. |
+| `START_PRINT_ATC` | `[ENABLE=0\|1]` | Axis twist calibration at print start on or off, saved across restarts (also the **Axis Twist Compensation** switch in Mainsail); without `ENABLE` it shows the state. Skipped when the nozzle probe alone takes the mesh (no Cartographer). |
 | `WARMUP` ⚠ | `[LOOPS=3]` `[X_ACCEL_MAX=10000]` `[Y_ACCEL_MAX=10000]` | Motion stress test: X, Y and diagonal sweeps over the bed area (Y up to 301 mm), then restores the configured limits. |
 | `AUTO_WARMUP` ⚠ | `[CYCLES=3]` | Long burn-in: `WARMUP` at three accelerations with 20 min pauses, `CYCLES` times. |
 | `TEST_SPEED` ⚠ | `[SPEED]` `[ACCEL]` `[ITERATIONS=5]` `[BOUND=25]` `[SMALLPATTERNSIZE=20]` | Skipped-step test: `GET_POSITION` after homing X/Y, fast patterns on the bed, then homing and `GET_POSITION` again. |

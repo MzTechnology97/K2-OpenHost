@@ -61,6 +61,8 @@ Il CFS viene flashato solo con `--cfs`. Passo per passo: `./helper.sh t113 mcu-f
 !!! note
     Lo slot A riflasha sulle schede i file della propria release al suo avvio successivo. Tornare allo slot A riporta quindi anche le schede alle versioni dello slot A.
 
+Con il [firmware MCU Kalico](../KALICO_MCU.md) sperimentale sulla scheda main e su quella dell'ugello, `mcu-fw update` metterebbe in stage anche per loro i file Creality e li riflasherebbe: per quelle due schede usa `t113 mcu-kalico` (menu 41-44).
+
 Il **firmware CFS sperimentale** ha un suo menu (40) e una sua procedura: vedi [Flash e rollback](../cfs-firmware/flash.md).
 
 ## Aggiornamenti del kernel sull'host

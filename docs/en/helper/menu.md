@@ -65,3 +65,7 @@
 | # | Entry | What it does |
 | --- | --- | --- |
 | 40 | Experimental CFS firmware | Lists the manifest-approved CFS images present in `firmware/custom-cfs/`, verifies SHA-256 and the hardware/application target, shows the risks, and flashes only after you type `FLASH EXPERIMENTAL CFS`. See [Flash and roll back](../cfs-firmware/flash.md). |
+| 41 | Build Kalico MCU firmware | Builds Kalico for the main and nozzle boards on this host from the printer's stock files. Flashes nothing. See [Kalico MCU firmware](../KALICO_MCU.md). |
+| 42 | Flash Kalico MCU firmware | Flashes the last build or download through `k2oh-mcu-fw`, after you type `FLASH KALICO MCU`. |
+| 43 | Restore stock MCU firmware | Flashes Creality's main and nozzle files back. |
+| 44 | Download Kalico MCU firmware | Downloads the published images (`mcu-fw-2026.12.19` by default) and checks their SHA-256. Then flash with 42. |

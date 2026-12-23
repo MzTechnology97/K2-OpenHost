@@ -79,14 +79,14 @@ On the stock K2 Pro everything runs on the T113: Klipper, Moonraker, the web int
 | Extra hardware | Limited by the T113 | Cameras, Cartographer3D and more on the host's USB ports |
 | Way back | | Stock firmware untouched in slot A, one command to boot it |
 
-The Main MCU, Nozzle MCU, closed-loop motors, PRTouch, CFS and the stock screen keep Creality's own firmware. Nothing is soldered.
+The Main MCU, Nozzle MCU, closed-loop motors, PRTouch, CFS and the stock screen keep Creality's own firmware (Kalico's own firmware for the main and nozzle MCUs is an [experimental option](KALICO_MCU.md)). Nothing is soldered.
 
 ## Features
 
-- **Printer:** [Kalico](https://github.com/MzTechnology97/kalico-k2pro) with every K2 Pro extra: closed-loop X/Y motors, PRTouch probing, heated chamber, input shaper, adaptive mesh and purge, power-loss recovery, stock buzzer sounds. [Cartographer3D](CARTOGRAPHER.md) on direct USB. MCU, motor and CFS firmware updates with Creality's own tools.
+- **Printer:** [Kalico](https://github.com/MzTechnology97/kalico-k2pro) with every K2 Pro extra: closed-loop X/Y motors with a parameter API, PRTouch probing (or Kalico's [load cell probe](KALICO_MCU.md) with the experimental Kalico MCU firmware), heated chamber, input shaper, adaptive mesh and purge, power-loss recovery, stock buzzer sounds. [Cartographer3D](CARTOGRAPHER.md) on direct USB. MCU, motor and CFS firmware updates with Creality's own tools.
 - **CFS:** up to four units plus the external spool; Creality, Bambu Lab and other MIFARE tags, never written; a filament library with temperatures, pressure advance, max flow and OrcaSlicer preset; remaining filament per spool; automatic tool → slot mapping; runout swap to the next identical spool; clog, low filament and humidity warnings; notifications to Mobileraker and Telegram.
 - **Interfaces:** [Mainsail](usage/mainsail.md) with a CFS panel and a motor panel; [HelixScreen](usage/helixscreen.md) on the printer screen with a K2-OpenHost interface; [OrcaSlicer](ORCASLICER.md) filament sync and its [plugin](usage/orca-plugin.md); [Home Assistant](usage/home-assistant.md); Mobileraker, OctoEverywhere, Spoolman, Crowsnest.
-- **Tools:** the [helper script](helper/index.md) to install, update, check, back up and flash; a release manifest that pins tested versions; a health check after every boot; the CM5 fan driven by Klipper.
+- **Tools:** the [helper script](helper/index.md) to install, update, check, back up and flash; a release manifest that pins tested versions; a health check after every boot; the CM5 fan driven by Klipper; [motor tuning](MOTOR_TUNING.md) with the nozzle accelerometer.
 
 ## The project at a glance
 
@@ -127,6 +127,7 @@ flowchart LR
 | [helixscreen](https://github.com/MzTechnology97/helixscreen) | HelixScreen fork for the printer screen (branch `k2-openhost`) |
 | [ha-k2-openhost](https://github.com/MzTechnology97/ha-k2-openhost) | Home Assistant integration and CFS card |
 | [k2-cfs-rfid-tools](https://github.com/MzTechnology97/k2-cfs-rfid-tools) | Experimental CFS firmware images, sources and tests |
+| [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning) | X/Y motor tuning plugin and web page (early development) |
 | [k2-openhost-firmware-tools](https://github.com/MzTechnology97/k2-openhost-firmware-tools) | Read-only firmware inventory and protocol notes |
 
 ## Status

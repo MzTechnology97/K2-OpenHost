@@ -29,12 +29,13 @@ Leave *Change filament G-code* empty: the slicer's `T<n>` commands go to the CFS
 
 ## What `START_PRINT` does
 
-1. Heats bed and chamber (`BED_TEMP`, `CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` waits for a minimum), optional bed heat soak.
-2. Homes the axes that are not homed (`[z_align]` drops the bed to the bottom switch first).
-3. Cleans the nozzle hot over the wastebin (print temperature − 10 °C), cleans again at 175 °C while it cools, then cools to the probing temperature (140 °C) with the part fan and cleans a last time.
-4. Adaptive bed mesh and, if enabled, axis twist compensation.
-5. Z home with the nozzle touch (PRTouch) at print temperature.
-6. Heats the nozzle to `EXTRUDER_TEMP`.
+1. Switches an adaptive pressure advance curve left over from the last print back to a single value.
+2. Heats bed and chamber (`BED_TEMP`, `CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` waits for a minimum), optional bed heat soak.
+3. Homes the axes that are not homed (`[z_align]` drops the bed to the bottom switch first).
+4. Cleans the nozzle hot over the wastebin (print temperature − 10 °C), cleans again at 175 °C while it cools, then cools to the probing temperature (140 °C) with the part fan and cleans a last time. See [Nozzle cleaning](nozzle-cleaning.md).
+5. If enabled, axis twist calibration over the print area, then the adaptive bed mesh.
+6. Z home with the nozzle touch (PRTouch, or the load cell probe with the [Kalico MCU firmware](../KALICO_MCU.md)) at print temperature.
+7. Heats the nozzle to `EXTRUDER_TEMP`.
 
 Settings in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 
@@ -49,7 +50,9 @@ Settings in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 | `variable_prtouch_scrub` | 0 | Scrub the nozzle on the plate tab |
 | `variable_adaptive_axis_twist_comp` | 0 | Default of the axis twist switch (`START_PRINT_ATC`) |
 
-The **Axis Twist Compensation** switch in Mainsail (or `START_PRINT_ATC ENABLE=0|1`) turns the calibration at print start on or off; it is skipped when PRTouch is the probe.
+The **Axis Twist Compensation** switch in Mainsail (or `START_PRINT_ATC ENABLE=0|1`) turns the calibration at print start on or off. It is skipped when the nozzle probe alone also takes the mesh (no Cartographer): then there is no twist to compensate.
+
+The calibration measures one line along X over the print area with Kalico's own two-pass method: all Cartographer points, then all nozzle contacts (`home_samples` per point). The result is the Cartographer's twist map (kalico-k2pro #120, Kalico's mesh-based axis twist compensation). Commands: `PRTOUCH_AXIS_TWIST_COMPENSATION`, `AXIS_TWIST_COMPENSATION_LINE`, `AXIS_TWIST_COMPENSATION_CLEAR` in the [G-code reference](../GCODE_COMMANDS.md#6-calibration). On the reference printer lines at Y=50, 150 and 250 agreed within ±0.016 mm (2026-12-21).
 
 ## Starting a print
 
@@ -68,6 +71,9 @@ The external USB port of the printer does not work in OpenHost mode: send files 
 - **Runout**: with runout swap on, the box continues on an identical spool; otherwise the print pauses and the buzzer sounds.
 - **Clog detection**: pauses if the extruder feeds while the CFS does not refill.
 - **RS-485 link lost** (CFS and X/Y motors silent for 10 s): the print pauses (`link_lost_action: pause`).
+- **CFS offline**: three missed status reads in a row mark a box disconnected. If it feeds the print, the print pauses; `RESUME` retries once the box answers again. A box that was power-cycled gets its address back by itself within about 15 s while nothing moves.
+- **Hub lane conflict** (filament at more than one hub lane): the print pauses with "pull out the filament that should not be there, then RESUME"; loads and changes are refused until it clears.
+- **Snapped piece**: the hub sees filament in the loaded slot's lane but the hub inlet and the printhead sensor see none: one warning to pull it out by hand.
 - **Live filament check**: every minute, the filament each tool still needs against what its spool has left.
 
 ## Pause, resume, cancel
@@ -83,7 +89,7 @@ If a CFS operation blocked the print, the CFS panel shows a recovery alert with 
 
 ## Power-loss recovery
 
-The profile enables `[power_loss_recovery]`, which saves checkpoints during the print and re-references Z on the bottom switch (`[z_align]`).
+The profile enables `[power_loss_recovery]`, which saves checkpoints during the print and re-references Z on the bottom switch (`[z_align]`). A checkpoint saved during a travel Z-hop is accepted on resume (it stores the higher Z).
 
 | Command | What it does |
 | --- | --- |
@@ -102,7 +108,18 @@ The profile enables `[power_loss_recovery]`, which saves checkpoints during the 
 | `MOTOR_CALIBRATE AXIS=XY` | When `MOTOR_STATUS` flags a motor calibration, or after mechanical work on X/Y |
 | `BEDPID`, `NOZZLE_PID`, `NOZZLE_PID_HIGH` | After changing a heater or a thermistor |
 | `PRTOUCH_HOME` | Z home with several touches, more accurate than a single `G28 Z` |
+| `TEST_PRESSURE_ADVANCE`, `PA_CALIBRATE` | Pressure advance measured with the nozzle load cell, per flow (experimental, needs the [Kalico MCU firmware](../KALICO_MCU.md) and `[pa_tester]`; see below) |
+| `SHAPER_CALIBRATE` | After mechanical work or a motor tuning change (see [Motor tuning](../MOTOR_TUNING.md)) |
 | `LUBRICATE_RAILS` | Spreads the rail lubricant |
 | `TEST_SPEED`, `ACCELL_TEST_X/Y`, `WARMUP` | Skipped-step and motion stress tests |
+
+### Adaptive pressure advance (experimental)
+
+From kalico-k2pro #119, ported from Jacob10383's `native-mcu-beta`:
+
+- `SET_PRESSURE_ADVANCE ADVANCE=<k> FLOW_EXPONENT=<n> [MIN_FLOW=<flow>] [MAX_FLOW=<flow>]` makes pressure advance follow the volumetric flow: `k × flow^-n`. Works with either MCU firmware. `FLOW_EXPONENT=0` goes back to a single value. While a curve is active, a plain `SET_PRESSURE_ADVANCE ADVANCE=` from the slicer is ignored; a CFS slot load still sets the slot's single value, and `START_PRINT` resets the curve, so set it after `START_PRINT`.
+- `TEST_PRESSURE_ADVANCE` (`[pa_tester]`, commented out in `macros/native_mcu.cfg`, needs `numpy`) extrudes in place with the nozzle hot and above the bed, and reports the pressure advance per flow, the fitted curve as a `SET_PRESSURE_ADVANCE` line and an OrcaSlicer adaptive PA model. It applies nothing; `PA_CALIBRATE` applies the result. Give the loaded filament's own maximum flow (`HIGH_FLOW=`, `FLOWS=` or `MAX_FLOW=`).
+
+On the reference printer (Sunlu PETG Matte at 245 °C) `FLOWS=4,8,12,16,20` gave 0.051-0.058 at 4-8 mm³/s down to 0.034-0.035 at 20 mm³/s, repeatable within ±0.002. Four cubes printed with the curve and with the slicer's single value 0.048 showed no visible difference. The per-flow test is a good way to check a hand-calibrated value; the curve matters more on parts whose flow changes a lot within a layer.
 
 All commands: [G-code reference](../GCODE_COMMANDS.md).

@@ -129,7 +129,7 @@ The project moves from least invasive to more invasive tests:
 6. only after validation, narrowly-scoped state-changing CFS functions;
 7. persistent deployment and unattended printing only after the complete print path is proven.
 
-No Main/Nozzle MCU reflashing has been required for the validated OpenHost transport.
+No Main/Nozzle MCU reflashing has been required for the validated OpenHost transport. Kalico's own MCU firmware for those two boards is an optional, experimental extra: [Kalico MCU firmware](KALICO_MCU.md).
 
 Using OpenHost voids the manufacturer's warranty and carries risks of irreparable damage, firmware brick and fire; it is intended for experienced users only. The cameras and the external USB port also change role. See [Disclaimer and hardware limitations](DISCLAIMER.md).
 

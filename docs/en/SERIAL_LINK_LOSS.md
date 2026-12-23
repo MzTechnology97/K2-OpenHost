@@ -34,6 +34,8 @@ Also observed:
 
 Both options are off by default.
 
+5. **Dead-link waits fail fast** (kalico-k2pro #113): when the serial thread of an MCU sees its link close, commands waiting for an answer fail with "No communication with MCU" instead of waiting forever. A non-critical MCU such as the Cartographer then goes back to the disconnected state and its reconnect is retried.
+
 ## Bridge crashes and USB reconnects
 
 A crashed bridge restarted by procd within 1.5 s kept Klipper `ready`, also during motion. A USB reconnect needs `serial: /dev/serial/by-id/...` on the host to recover with `FIRMWARE_RESTART`. See the failure tests in [USB bridge](USB_BRIDGE.md#failure-tests).

@@ -1,6 +1,6 @@
 # Cartographer3D su K2-OpenHost
 
-Aggiornato: **26 ottobre 2026**. [English](../en/CARTOGRAPHER.md)
+Aggiornato: **23 dicembre 2026**. [English](../en/CARTOGRAPHER.md)
 
 K2-OpenHost usa il [plugin Cartographer3D](https://github.com/Cartographer3D/cartographer3d-plugin) **ufficiale**, lo stesso del firmware K2 di Jacob10383. Il plugin ufficiale supporta direttamente Kalico e la K2: riconoscimento dell'ambiente Kalico e relativi adattatori, riconnessione dell'MCU "non critical", ultima API di homing di Kalico e `register_as_probe`.
 
@@ -84,7 +84,9 @@ Il 18/12/2026 la stampante di riferimento è passata al plugin 1.11.0, che suppo
 3. `PRTOUCH_SCAN_CALIBRATE`: il PRTouch fissa lo zero dell'ugello al centro del piatto, poi Cartographer registra il modello di scansione (`default`) scendendo fino a 0,1 mm.
 4. `CARTOGRAPHER_SCAN_ACCURACY` (facoltativo).
 5. `BED_MESH_CALIBRATE PROFILE=carto`: una mesh completa di scansione.
-6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, poi `SAVE_CONFIG`.
+6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, poi `SAVE_CONFIG`. Da kalico-k2pro #120 misura una linea con il metodo a due passate di Kalico e la salva come mappa di torsione del Cartographer; `START_PRINT` la ripete sull'area di stampa quando l'interruttore della torsione è acceso.
+
+Con il [firmware MCU Kalico](KALICO_MCU.md) sperimentale la sonda dell'ugello è il `[load_cell_probe]` di Kalico invece del PRTouch stock; mixed mode, modello di scansione e linea di torsione funzionano allo stesso modo (verificato il 19/12/2026: la scansione del Cartographer non ha richiesto una nuova calibrazione, la torsione X coincideva con quella stock entro 4 µm).
 
 In mixed mode non eseguire `CARTOGRAPHER_TOUCH_CALIBRATE` né `CARTOGRAPHER_TOUCH_HOME`: il tocco lo fa il PRTouch. I modelli di scansione o di tocco di un'altra versione del plugin si tolgono con `CARTOGRAPHER_SCAN_MODEL REMOVE=<nome>` / `CARTOGRAPHER_TOUCH_MODEL REMOVE=<nome>` e `SAVE_CONFIG`, non modificando il blocco salvato.
 
@@ -98,6 +100,10 @@ Risultati sulla stampante di riferimento (piatto a 60 °C, sonda a circa 52 °C)
 | Mesh di scansione 40x40 | 63 s; rispetto alla precedente mesh 9x9 del PRTouch: scostamento medio -0,007 mm, rms di forma 0,03 mm |
 | Torsione dell'asse X | correzioni entro ±0,007 mm |
 | `START_PRINT` (PLA) | mesh adattiva di scansione in 11,5 s, poi homing Z con il PRTouch entro 0,003 mm; primo layer corretto |
+
+### Riconnessioni USB
+
+Il Cartographer è una MCU non critica: Kalico la ricollega quando cade il suo collegamento USB. Il 01/12/2026 una riconnessione che ha ricevuto un EOF ha lasciato Kalico in attesa per sempre di una risposta sul collegamento morto, e lo `START_PRINT` successivo si è bloccato su "Starting stream". Da kalico-k2pro #113 (installato il 04/12/2026) le attese su un collegamento seriale morto falliscono subito, quindi la riconnessione viene ritentata. Anche le acquisizioni dell'accelerometro vengono rifiutate mentre una MCU non critica si riconnette (#111), invece di mandare Klipper in shutdown.
 
 ## Cartographer come unica sonda (non ancora validato)
 

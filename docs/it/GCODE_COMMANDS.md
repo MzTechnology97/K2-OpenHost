@@ -1,6 +1,6 @@
 # Comandi G-code aggiunti da K2-OpenHost
 
-Aggiornato: **21 ottobre 2026**. [English](../en/GCODE_COMMANDS.md)
+Aggiornato: **23 dicembre 2026**. [English](../en/GCODE_COMMANDS.md)
 
 Questa pagina elenca tutti i comandi G-code che K2-OpenHost aggiunge a Kalico, divisi per tipologia. Vengono da due posti:
 - i moduli K2 di [kalico-k2pro](https://github.com/MzTechnology97/kalico-k2pro) (`klippy/extras`), ramo `k2-pro-openhost`;
@@ -37,11 +37,11 @@ I comandi standard di Klipper e Kalico (`G28`, `PID_CALIBRATE`, `BED_MESH_CALIBR
 | `T0`, `T1`, … ⚠ | `[FLUSH=1]` | Seleziona un utensile. Durante una stampa avviata con l'abbinamento dei filamenti va allo slot abbinato; altrimenti usa l'assegnazione utensile→slot salvata per HelixScreen. Se è caricato un altro filamento fa il cambio completo (taglio, scaricamento, caricamento, spurgo nel cestino; `FLUSH=0` salta lo spurgo). Se l'abbinamento della stampa non ha uno slot per quell'utensile, la stampa va in pausa per farti scegliere. |
 | `BOX_SELECT_SLOT` ⚠ | `SLOT=<n>` `[FLUSH=1]` | Cambio completo verso uno slot fisico: taglia e scarica il filamento attuale, carica il nuovo e lo spurga nel cestino. `FLUSH=0` salta lo spurgo. |
 | `BOX_LOAD` ⚠ | `[SLOT=0]` | Porta il filamento di uno slot fino alla testina e inizia a seguirlo. Non taglia e non spurga: si usa con l'ugello vuoto. Se lo slot è già caricato, riprende solo a seguirlo. |
-| `BOX_UNLOAD` ⚠ | `[MANUAL=0]` | Scaricamento completo del filamento caricato: riscalda, fa l'homing se serve, taglia, va al cestino e riporta il filamento nel CFS, poi spegne il riscaldatore. Gestisce anche la bobina esterna. `MANUAL=1` riporta solo il filamento nel CFS, senza riscaldare né tagliare. |
+| `BOX_UNLOAD` ⚠ | `[MANUAL=0]` | Scaricamento completo del filamento caricato: riscalda, fa l'homing se serve, taglia, va al cestino e riporta il filamento nel CFS, pulisce l'ugello, poi spegne il riscaldatore. Gestisce anche la bobina esterna. `MANUAL=1` riporta solo il filamento nel CFS, senza riscaldare né tagliare. |
 | `BOX_CUT` ⚠ | `[FORCE=0]` | Va alla taglierina e taglia il filamento. Senza `FORCE=1` non taglia se il sensore non vede filamento. Richiede `cut_pos_x` in `[box]` (vedi `CALIBRATE_CUT_POS`). |
 | `BOX_BUFFER_RETRACT` | — | Esegue solo la fase di ritiro del buffer del CFS che alimenta lo slot caricato. |
 | `BOX_GO_TO_WASTEBIN` ⚠ | — | Porta la testina al cestino (scivolo di spurgo). |
-| `NOZZLE_CLEAN` ⚠ | — | Va al cestino e pulisce l'ugello sul tampone, con velocità e accelerazione ridotte. Poi ripristina i limiti di movimento precedenti. |
+| `NOZZLE_CLEAN` ⚠ | — | Va al cestino e pulisce l'ugello sul tampone, con velocità e accelerazione ridotte. Poi ripristina i limiti di movimento precedenti. Con le opzioni del wiper H2D in `[box]` raschia anche sul wiper (vedi [Pulizia dell'ugello](usage/nozzle-cleaning.md)). |
 | `BOX_NOZZLE_CLEAN` ⚠ | — | Uguale a `NOZZLE_CLEAN` (nome usato da HelixScreen). |
 
 ## 2. CFS: avvio stampa e abbinamento dei filamenti
@@ -134,7 +134,12 @@ HelixScreen e gli strumenti di Creality inviano i comandi originali della K2. K2
 | `PRTOUCH_HOME` ⚠ | `[PRINT_TEMP]` `[SAMPLES]` `[TRAVEL_SPEED]` `[Z_HOP]` … | Homing di Z con più tocchi dell'ugello (sensore di pressione): più preciso di un solo `G28 Z`. Con `PRINT_TEMP` compensa la dilatazione termica dell'ugello a quella temperatura. |
 | `PRTOUCH_SCRUB` ⚠ | — | Trova la linguetta flessibile sul retro del piatto e ci pulisce sopra l'ugello prima della misura. |
 | `PRTOUCH_SCAN_CALIBRATE` ⚠ | `[MODEL=default]` `[SAMPLES]` … | Calibra il modello di scansione del Cartographer usando il tocco dell'ugello come Z=0. Richiede il Cartographer. |
-| `PRTOUCH_AXIS_TWIST_COMPENSATION` ⚠ | `[SAMPLES]` `[LIFT_SPEED]` … | Misura la torsione dell'asse X confrontando le scansioni del Cartographer con i tocchi dell'ugello. Richiede il Cartographer. |
+| `PRTOUCH_AXIS_TWIST_COMPENSATION` ⚠ | `[AXIS=X]` `[START]` `[END]` `[SAMPLE_COUNT]` … | Misura la torsione dell'asse lungo una linea, scansioni del Cartographer contro contatti dell'ugello (`home_samples` per punto), e la salva come mappa di torsione del Cartographer. Lancia `AXIS_TWIST_COMPENSATION_LINE` con la sonda dell'ugello come riferimento. Richiede il Cartographer. |
+| `AXIS_TWIST_COMPENSATION_LINE` ⚠ | `PROBE=<sonda>` `REFERENCE_PROBE=<nome>` `[AXIS=X\|Y]` `[START]` `[END]` `[LINE]` `[SAMPLE_COUNT=5]` | Una linea con la calibrazione a due passate di Kalico (sonda da compensare, poi sonda di riferimento); il risultato è la mappa della sonda, costante lungo l'altro asse e ferma ai valori estremi fuori dalla linea. Una passata fallita ripristina la mappa precedente. `SAVE_CONFIG` la conserva. |
+| `AXIS_TWIST_COMPENSATION_CLEAR` | `[PROBE=<nome>]` | Toglie la mappa di torsione attiva di una sonda, o di tutte. `START_PRINT` lo chiama prima di calibrare. |
+| `TEST_PRESSURE_ADVANCE` ⚠ | `[HIGH_FLOW]` `[FLOWS=<f>,<f>,…]` `[MAX_FLOW]` `[SLOW_FLOW]` `[PURGE_LENGTH]` … | Sperimentale, `[pa_tester]` con il [firmware MCU Kalico](KALICO_MCU.md): estrude sul posto e misura il pressure advance per flusso con la cella di carico dell'ugello; riporta la curva interpolata e un modello per OrcaSlicer. Non applica nulla. Ugello caldo, sollevato dal piatto. |
+| `PA_CALIBRATE` ⚠ | come `TEST_PRESSURE_ADVANCE` | Stesso test, poi applica il risultato. |
+| `SET_PRESSURE_ADVANCE` | `ADVANCE` `[FLOW_EXPONENT=0]` `[MIN_FLOW]` `[MAX_FLOW]` `[SMOOTH_TIME]` | Il comando di Kalico con pressure advance che dipende dal flusso: `ADVANCE × flusso^-FLOW_EXPONENT`. `FLOW_EXPONENT=0` è un valore singolo. Con una curva attiva un semplice `ADVANCE=` viene ignorato. Vedi [Stampare](usage/printing.md#adaptive-pressure-advance-experimental). |
 | `BEDPID` ⚠ (macro) | — | Taratura PID del piatto a 100 °C, poi `SAVE_CONFIG` (riavvia Klipper). |
 | `NOZZLE_PID` ⚠ (macro) | — | Taratura PID dell'ugello a 230 °C con la ventola pezzo accesa, poi `SAVE_CONFIG`. |
 | `NOZZLE_PID_HIGH` ⚠ (macro) | — | Uguale a 280 °C, per i filamenti ad alta temperatura. |
@@ -155,6 +160,12 @@ I motori X, Y ed E della K2 Pro sono closed-loop, con un proprio controller sul 
 | `MOTOR_READ_PARAM` | `PARAM=<nome>` | Legge un parametro di un motore, per esempio `PARAM=x_param_stall_cur_A`. |
 | `MOTOR_FLASH_PARAM` ⚠ | `PARAM=<nome>` `[VALUE]` `[COMMIT=0]` | Scrive un parametro di un motore e lo verifica. Senza `COMMIT=1` il valore resta solo fino al riavvio del motore; con `COMMIT=1` viene salvato nella flash del motore. Solo per assistenza. |
 | `MOTOR_READ_ALL_PIN_IO` | — | Legge le linee di step, direzione e stallo dei motori. |
+| `MOTOR_PARAM_GET` | `AXIS=X\|Y\|E` `PARAM=<nome\|id>` | Legge un parametro del controller da RAM e flash, con i limiti se è scrivibile. |
+| `MOTOR_PARAM_DUMP` | `[AXIS=XYE]` `[FLASH=1]` `[SAVE=0]` | Legge tutti i parametri nella cache di stato e li stampa; `SAVE=1` scrive anche un file di backup. Rifiutato durante la stampa. |
+| `MOTOR_PARAM_SET` ⚠ | `AXIS=X\|Y\|XY` `PARAM=<nome\|id>` `VALUE=<numero>` `[EXPERIMENTAL=1]` | Scrive in RAM un parametro X/Y della lista ammessa, dentro i limiti dell'host, dopo un backup. Solo a stampante ferma; poi serve di nuovo l'homing di X e Y. Vedi [Taratura dei motori](MOTOR_TUNING.md). |
+| `MOTOR_PARAM_RESTORE` ⚠ | `[AXIS=XY]` | Riscrive i valori di avvio (override di `[motor_control]`, altrimenti il valore nella flash del motore). |
+| `MOTOR_TELEMETRY_START` | `AXIS=<X\|Y\|E\|XY…>` `[SIGNALS=all]` `[DURATION=10]` `[RATE=100]` | Campiona in background i segnali dei controller, fuori dalle stampe. |
+| `MOTOR_TELEMETRY_STOP` | `[NAME=<suffisso>]` | Ferma il campionamento e scrive `/tmp/motor_telemetry-<suffisso>.csv`. |
 
 ## 8. Ripresa dopo un'interruzione di corrente
 
@@ -219,7 +230,7 @@ Gli altri comandi `BOX_RFID_DIAG_*` (`READ`, `READ_AUTH_A`, `POLL`, `STOCK_CAPTU
 
 | Comando | Parametri | A cosa serve |
 | --- | --- | --- |
-| `START_PRINT` ⚠ | `[BED_TEMP=60]` `[EXTRUDER_TEMP=220]` `[CHAMBER_TEMP=0]` `[MIN_CHAMBER_TEMP]` `[MATERIAL]` `[SOAK_TIME]` `[ATC]` | Inizio stampa, chiamato dal G-code iniziale dello slicer: riscalda piatto e camera, attesa di riscaldamento facoltativa, homing, pulizia dell'ugello a caldo sul cestino e di nuovo alla temperatura del tocco, mesh adattiva del piatto e compensazione della torsione dell'asse, homing di Z col tocco dell'ugello alla temperatura di stampa, poi riscalda l'ugello. |
+| `START_PRINT` ⚠ | `[BED_TEMP=60]` `[EXTRUDER_TEMP=220]` `[CHAMBER_TEMP=0]` `[MIN_CHAMBER_TEMP]` `[MATERIAL]` `[SOAK_TIME]` `[ATC]` | Inizio stampa, chiamato dal G-code iniziale dello slicer: azzera una curva di pressure advance adattivo, riscalda piatto e camera, attesa di riscaldamento facoltativa, homing, pulizia dell'ugello a caldo sul cestino e di nuovo alla temperatura del tocco, mesh adattiva del piatto e compensazione della torsione dell'asse, homing di Z col tocco dell'ugello alla temperatura di stampa, poi riscalda l'ugello. |
 | `END_PRINT` ⚠ | — | Fine stampa: ritrae se l'ugello è caldo, spegne riscaldatori e ventole, alza Z e parcheggia al cestino. |
 | `PAUSE` ⚠ | `[SKIP_RETRACT_WIPE=0]` | Pausa: salva la temperatura da usare alla ripresa, abbassa l'ugello a 140 °C, ritrae e pulisce, alza Z, pulisce e parcheggia al cestino, spegne la ventola pezzo. |
 | `RESUME` ⚠ | `[VELOCITY]` | Ripresa: completa le operazioni del CFS interrotte, riscalda e innesca al cestino, ripristina le ventole e torna alla stampa. |
@@ -229,7 +240,7 @@ Gli altri comandi `BOX_RFID_DIAG_*` (`READ`, `READ_AUTH_A`, `POLL`, `STOCK_CAPTU
 | `LUBRICATE_RAILS` ⚠ | `[ITERATIONS=1]` `[SPEED=500]` | Muove la testina da un angolo all'altro su tutto il piatto per distribuire il lubrificante delle guide. |
 | `LINE_PURGE` ⚠ | — | Linea di spurgo KAMP vicino agli oggetti stampati. |
 | `STATUS_MSG` | `MSG=<testo>` `[TYPE]` `[PREFIX]` `[DISPLAY]` | Mostra un messaggio nella console e sul display. |
-| `START_PRINT_ATC` | `[ENABLE=0\|1]` | Calibrazione della torsione dell'asse a inizio stampa accesa o spenta, salvata tra i riavvii (è anche lo switch **Axis Twist Compensation** in Mainsail); senza `ENABLE` mostra lo stato. Saltata quando la sonda è PRTouch. |
+| `START_PRINT_ATC` | `[ENABLE=0\|1]` | Calibrazione della torsione dell'asse a inizio stampa accesa o spenta, salvata tra i riavvii (è anche lo switch **Axis Twist Compensation** in Mainsail); senza `ENABLE` mostra lo stato. Saltata quando la sola sonda dell'ugello fa la mesh (senza Cartographer). |
 | `WARMUP` ⚠ | `[LOOPS=3]` `[X_ACCEL_MAX=10000]` `[Y_ACCEL_MAX=10000]` | Prova di stress del movimento: passate in X, Y e diagonale sull'area del piatto (Y fino a 301 mm), poi ripristina i limiti configurati. |
 | `AUTO_WARMUP` ⚠ | `[CYCLES=3]` | Rodaggio lungo: `WARMUP` a tre accelerazioni con pause di 20 minuti, ripetuto `CYCLES` volte. |
 | `TEST_SPEED` ⚠ | `[SPEED]` `[ACCEL]` `[ITERATIONS=5]` `[BOUND=25]` `[SMALLPATTERNSIZE=20]` | Prova dei passi persi: `GET_POSITION` dopo l'homing X/Y, figure veloci sul piatto, poi di nuovo homing e `GET_POSITION`. |

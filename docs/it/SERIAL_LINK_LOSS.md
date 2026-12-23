@@ -34,6 +34,8 @@ Osservato inoltre:
 
 Entrambe le opzioni sono spente di default.
 
+5. **Le attese su un collegamento morto falliscono subito** (kalico-k2pro #113): quando il thread seriale di una MCU vede chiudersi il collegamento, i comandi in attesa di risposta falliscono con "No communication with MCU" invece di aspettare per sempre. Una MCU non critica come il Cartographer torna allo stato scollegato e la riconnessione viene ritentata.
+
 ## Crash dei bridge e riconnessioni USB
 
 Un bridge caduto e riavviato da procd entro 1,5 s ha lasciato Klipper `ready`, anche durante il moto. Per riprendersi con `FIRMWARE_RESTART` dopo una riconnessione USB, l'host deve usare `serial: /dev/serial/by-id/...`. Vedi i test di guasto in [Bridge USB](USB_BRIDGE.md#test-di-guasto).

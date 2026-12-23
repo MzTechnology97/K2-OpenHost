@@ -61,6 +61,8 @@ The CFS is flashed only with `--cfs`. Step by step: `./helper.sh t113 mcu-fw lis
 !!! note
     Slot A flashes its own release's files back onto the boards at its next boot. Going back to slot A therefore also brings the boards back to slot A's versions.
 
+With the experimental [Kalico MCU firmware](../KALICO_MCU.md) on the main and nozzle boards, `mcu-fw update` would stage Creality's files for them too and flash them back: use `t113 mcu-kalico` (menu 41-44) for those two boards.
+
 The **experimental CFS firmware** has its own menu (40) and procedure: see [Flash and roll back](../cfs-firmware/flash.md).
 
 ## Kernel updates on the host

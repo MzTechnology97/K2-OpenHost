@@ -1,6 +1,6 @@
 # Roadmap di K2-OpenHost
 
-Aggiornata il 31/10/2026.
+Aggiornata il 23/12/2026.
 
 ## Fatto
 
@@ -12,6 +12,11 @@ Aggiornata il 31/10/2026.
 - HelixScreen sullo schermo della stampante con il fork K2-OpenHost, con un'interfaccia sua per la CFS e la stampa.
 - Lo script helper, il manifest delle release e il sito della documentazione.
 - Uso quotidiano in produzione sulla stampante di riferimento dal 21/10/2026.
+- Sincronizzazione di dicembre 2026 con il Kalico di KalicoCrew: tastatura con cella di carico, calibrazione di `z_thermal_adjust`, la rielaborazione di G-code e tastatura, la compensazione della torsione basata su mesh di Kalico (tenuta come una breve linea a ogni avvio stampa).
+- Il firmware di Kalico per la MCU principale e dell'ugello, come opzione sperimentale con un'immagine pubblicata e un ritorno al firmware Creality.
+- L'API dei parametri per i motori X/Y a circuito chiuso e il plugin [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning).
+- Misura del pressure advance con la cella di carico e pressure advance adattivo (sperimentali).
+- La pulizia dell'ugello per la mod del cestino con il wiper H2D.
 
 ## Prossimi passi
 
@@ -20,10 +25,12 @@ Aggiornata il 31/10/2026.
 - **Firmware della CFS**: R4 fino all'esaurimento completo di una bobina, poi decidere se sostituisce R3 come riferimento.
 - **Una nuova immagine dello slot B e una release completa**, così un'installazione nuova ha subito il fork di HelixScreen, `k2oh-setup helix-update` e i programmi aggiornati.
 - **Una seconda stampante**: un'installazione completa su un host nuovo, seguendo solo la documentazione.
+- **Firmware MCU Kalico**: `z_align` nativo e un ripristino ai file Creality sull'hardware, prima che smetta di essere sperimentale.
+- **k2-motor-tuning**: il giro in un clic e la ricerca dei limiti sull'hardware.
 
 ## Non previsto
 
-- Riprogrammare la MCU principale o dell'ugello di Creality senza un vero motivo.
+- Rendere predefinito il firmware MCU Kalico: il firmware Creality resta la base supportata.
 - Sostituire elettronica della K2 che funziona.
 - Pubblicare identificativi privati della CFS o dati RFID.
 - Dare per scontato che la K2 Plus si comporti come la K2 Pro.
