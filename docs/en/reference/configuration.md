@@ -30,7 +30,7 @@ The helper installs the **K2 Pro profile** from kalico-k2pro (`config/k2/`) into
     ├── prtouch.cfg             PRTouch probe (or cartographer.cfg)
     ├── native_mcu.cfg          instead of prtouch.cfg with the Kalico MCU firmware (experimental)
     ├── host_fan.cfg            CM5 CPU fan (helper menu 36)
-    ├── openhost_controls.cfg   Mainsail switches (optional)
+    ├── openhost_controls.cfg   axis twist switch in Mainsail (helper menu 37)
     └── overrides.cfg           YOUR settings, included last
 ```
 
@@ -50,7 +50,7 @@ link_lost_timeout: 10
 link_lost_action: pause       # pause | warn | cancel | shutdown (during a print)
 ```
 
-The `/dev/k2-*` names come from a udev rule installed by the helper (menu 19) and do not depend on USB enumeration order. Never use `/dev/ttyUSBn`: the numbers change after a USB reconnect.
+The `/dev/k2-*` names come from a udev rule installed by the helper (menu 3) and do not depend on USB enumeration order or on the T113 slot. An older `printer.cfg` moves to them with menu 19. Never use `/dev/ttyUSBn`: the numbers change after a USB reconnect.
 
 ## CFS (`macros/box.cfg`)
 

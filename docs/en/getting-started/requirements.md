@@ -16,7 +16,7 @@
 | Item | Requirement |
 | --- | --- |
 | Computer | Raspberry Pi 4, Pi 5 or **Compute Module 5** with at least 2 GB RAM. The reference machine is a CM5 (8 GB RAM, 32 GB eMMC) on a Waveshare CM5-IO-BASE-A, cooled by the Waveshare CM5-FAN-3007-B-5V (all-in-one heatsink, 4-pin PWM fan). Any 64-bit Debian/Ubuntu computer also works. |
-| System | **Raspberry Pi OS Lite (64-bit)**, Debian 12 bookworm. |
+| System | **Raspberry Pi OS Lite (64-bit)**. The full install is tested on clean Debian 13 (trixie) and Debian 12 (bookworm); the reference host runs Debian 12. |
 | Storage | microSD or eMMC, 16 GB or more. |
 | Power | The board's official power supply. Under-voltage causes random disconnections. |
 | USB | A free port for the T113 cable. On a CM5 carrier, the T113 should be alone on its USB controller (see [Host hardware](../HOST.md#usb)). |

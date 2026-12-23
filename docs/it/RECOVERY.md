@@ -36,7 +36,7 @@ Passa al passo successivo solo se il precedente non è servito.
 | Cosa si vede | Causa | Rimedio |
 | --- | --- | --- |
 | `lsusb` non elenca `0525:a4a6 Linux-USB Serial Gadget` | il gadget non è sul bus | Cavo dati nella porta Micro-USB **di servizio** della K2; bridge del T113 in esecuzione (`BOARD_STATUS` appena Klipper risponde, oppure SSH sul T113). |
-| `lsusb` mostra `0525:a4a6`, ma non esistono `/dev/ttyUSB0..2` e Klipper resta in attesa all'avvio | il driver `usbserial` dell'host non ha preso il gadget | `sudo sh ~/k2-openhost-t113-bootstrap/host/k2oh-host-usbserial install`. Rende permanente il binding e collega il gadget già presente; gli altri dispositivi seriali non vengono toccati. |
+| `lsusb` mostra `0525:a4a6`, ma non esistono `/dev/ttyUSB0..2` e Klipper resta in attesa all'avvio | il driver `usbserial` dell'host non ha preso il gadget | Menu 3 dell'helper (`./helper.sh install system`). Rende permanente il binding e collega il gadget già presente; gli altri dispositivi seriali non vengono toccati. |
 | I canali esistono, Main e Nozzle si collegano, RS-485 resta `lost` | un altro processo legge il canale RS-485 insieme a Klipper (il 5 ottobre 2026 il demux Cartographer dismesso si prendeva 77 byte su 90) | Il doctor indica il processo. Per il vecchio demux: `scripts/system.sh retire-demux`, poi riavvia Klipper. |
 
 Dopo un aggiornamento del kernel, controlla prima di riavviare che il nuovo kernel abbia ancora `usbserial`: `modinfo -k <versione> usbserial`.
@@ -53,8 +53,8 @@ Klipper è in shutdown. I riscaldatori sono già spenti: le loro uscite hanno un
 
 Dopo una riconnessione USB le porte tornano con numeri nuovi, mentre Klipper tiene ancora aperte le vecchie.
 
-- Con `serial: /dev/serial/by-id/usb-Allwinner_Technology_Inc._Gadget_Serial-if0N-port0` (if00 Main, if01 Nozzle, if02 RS-485), `FIRMWARE_RESTART` si ricollega (al secondo tentativo, come sopra).
-- Con `serial: /dev/ttyUSBn`, `FIRMWARE_RESTART` continua a fallire. Ferma Klipper, scollega e ricollega il cavo di servizio, avvia Klipper. Poi passa definitivamente ai nomi `by-id`: menu 19 dell'installer, oppure `config/k2/printer.cfg` in kalico-k2pro.
+- Con i nomi udev `/dev/k2-main`, `/dev/k2-nozzle` e `/dev/k2-rs485` (quelli del profilo), `FIRMWARE_RESTART` si ricollega (al secondo tentativo, come sopra).
+- Con `serial: /dev/ttyUSBn`, `FIRMWARE_RESTART` continua a fallire. Ferma Klipper, scollega e ricollega il cavo di servizio, avvia Klipper. Poi passa definitivamente ai nomi udev: menu 19 dell'helper.
 
 ### Collegamento RS-485 perso: il CFS e i motori non rispondono
 
@@ -91,7 +91,7 @@ kalico-k2pro [#31](https://github.com/MzTechnology97/kalico-k2pro/pull/31) rende
 
 ### Il T113 si è riavviato o bloccato
 
-- **Riavvio:** le porte dell'host spariscono e Klipper va in shutdown. Attendi i bridge (`lsusb` mostra il gadget, `/dev/serial/by-id/` ha tre voci), poi `FIRMWARE_RESTART`.
+- **Riavvio:** le porte dell'host spariscono e Klipper va in shutdown. Attendi i bridge (`lsusb` mostra il gadget, `ls /dev/k2-*` elenca i tre canali), poi `FIRMWARE_RESTART`.
 - **Nessuna risposta** (né `BOARD_STATUS` né SSH): spegni e riaccendi la stampante. Sullo slot B un avvio di prova fallito torna allo slot A alla riaccensione successiva.
 
 ### Dopo un aggiornamento o un riavvio dell'host

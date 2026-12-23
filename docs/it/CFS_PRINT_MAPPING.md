@@ -1,6 +1,6 @@
 # Mappatura CFS delle stampe su K2-OpenHost
 
-Aggiornato: **2026-10-02**.
+Aggiornato: **2026-12-24**.
 
 ## Obiettivo
 
@@ -202,4 +202,4 @@ Un `cubo.gcode` PETG a due tool è stato analizzato correttamente. Con metadata 
 3. pausa e ripresa con cambio slot durante una stampa mappata (il cambio bobina senza pausa è fatto);
 4. stima residua RFID in tempo reale confrontata con la bobina vera su una stampa completa (una stampa monocolore completa di 18 ore è fatta: 6 ottobre 2026, nessun errore).
 
-Il percorso di stampa CFS mappato non va considerato production-ready finché questi test hardware non sono conclusi.
+Le stampe monocolore con associazione automatica girano ogni giorno. Tieni sotto controllo una stampa a più colori finché le prove qui sopra non sono fatte.

@@ -1,140 +1,73 @@
 # K2-OpenHost architecture
 
-Status: **experimental, hardware-validated in stages**. Target printer: **Creality K2 Pro**.
+Updated: **2026-12-24**. [Italiano](../it/ARCHITECTURE.md)
 
-Last architecture update: **2026-10-02**.
-
-## Design goal
-
-The project keeps the original K2 Pro electronics and moves the main Kalico/Klipper planning workload to an external Linux host. The T113 remains useful as the physical display/touch platform and as a transparent bridge to the original Main MCU, Nozzle MCU and RS-485 bus.
+K2-OpenHost keeps the original electronics of the **Creality K2 Pro** and moves Kalico to an external Linux host. The printer's T113 board keeps the screen and carries the three original buses to the host. For a plain introduction read [How it works](getting-started/how-it-works.md); this page holds the design decisions.
 
 ```text
-K2 LCD/touch
+K2 LCD + touch
     |
-Allwinner T113 (Tina Linux)
-    |-- UI / future HelixScreen
-    |-- USB ConfigFS gadget
+Allwinner T113, slot B (Creality's Linux + K2-OpenHost programs)
+    |-- HelixScreen, k2oh-ctl
+    |-- USB gadget, three Generic Serial functions
     |-- ttyGS0 <-> ttyS2  Main MCU
     |-- ttyGS1 <-> ttyS3  Nozzle MCU
-    `-- ttyGS2 <-> ttyS5  RS-485 / CFS / closed-loop
+    `-- ttyGS2 <-> ttyS5  RS-485: CFS, X/Y motors
            |
-           | service Micro-USB
+           | service Micro-USB, USB 2.0 High-Speed
            v
-External Linux host / Raspberry Pi CM5
-    |-- Kalico (kalico-k2pro:k2-pro-openhost)
-    |-- Moonraker
-    |-- Mainsail/Fluidd
-    |-- K2-specific extras
-    `-- direct USB host <-> Cartographer
+External Linux host (reference: Raspberry Pi CM5)
+    |-- Kalico (kalico-k2pro, branch k2-pro-openhost)
+    |-- Moonraker, Mainsail K2-OpenHost, Crowsnest
+    `-- direct USB: Cartographer (optional), chamber camera
 ```
 
-## Why Cartographer is now direct USB
+## Transport
 
-A T113-side Cartographer bridge plus host-side MUX/DEMUX was prototyped and carried real Cartographer MCU traffic. It also exposed two undesirable properties for a final design:
+| Host device | T113 gadget | T113 UART | Target |
+| --- | --- | --- | --- |
+| `/dev/k2-main` | `ttyGS0` | `ttyS2` | Main MCU |
+| `/dev/k2-nozzle` | `ttyGS1` | `ttyS3` | Nozzle MCU |
+| `/dev/k2-rs485` | `ttyGS2` | `ttyS5` | RS-485: CFS and closed-loop X/Y motors |
+| `/dev/k2-cartographer` | - | - | Cartographer, plugged into the host |
 
-1. Cartographer reset/re-enumeration can replace the T113-side PTY and requires robust reopen/reconnect logic;
-2. the shared gadget channel is unnecessary when Cartographer can connect natively to the CM5 USB host.
+- The three channels run at 230400 baud through one composite gadget. The `/dev/k2-*` names come from a udev rule and are the same on slot A and slot B.
+- The bridges are **byte-transparent**: one process per bus, no parsing on the T113. Exactly one process may open each end; a second reader steals bytes ([USB gadget](USB_GADGET.md), [USB bridge](USB_BRIDGE.md)).
+- GPIO commands never travel on the three channels. The T113's service lines (MCU power rail, buzzer) are reached through `k2oh-ctl` over the network ([T113 GPIOs](T113_GPIO.md)).
 
-The project therefore keeps the three gadget serial functions dedicated to the original K2 hardware paths and treats **direct Cartographer USB to the CM5** as the preferred final topology. Use a persistent `/dev/serial/by-id/...` path on the host.
+## Design decisions
 
-## Repository layers
+| Decision | Why |
+| --- | --- |
+| The T113 runs a system of its own in **slot B** | Slot A stays as Creality made it, and a power cycle during a trial boot goes back to it ([T113 bootstrap](T113_BOOTSTRAP.md)). |
+| Creality's MCU firmware stays on the boards | The transport needs no flashing. [Kalico's own MCU firmware](KALICO_MCU.md) is an experimental option. |
+| Cartographer on the host's own USB | A multiplexer on the third gadget channel carried its data, but resets and a duplicate bridge made it fragile. |
+| CFS protections live in the CFS layer | The motors share the same RS-485 bus: blocking the transport would stop them too. |
+| Klipper waits for the channels at boot | The host starts faster or slower than the printer. The start gate waits, and the motor start-up retries. |
+| The K2 extras are kept in one place | Jacob10383's extras and the K2 Pro changes are maintained only in `kalico-k2pro`; upstream changes are reviewed against his repositories. |
 
-### K2-OpenHost
+## Repositories
 
-Canonical architecture, hardware observations, validation results and roadmap.
+| Repository | Role |
+| --- | --- |
+| [K2-OpenHost](https://github.com/MzTechnology97/K2-OpenHost) | This wiki, the release manifest, the OrcaSlicer plugin and profiles |
+| [k2-openhost-installer-helper](https://github.com/MzTechnology97/k2-openhost-installer-helper) | Installs and maintains the host, installs the T113 side over SSH |
+| [k2-openhost-t113-bootstrap](https://github.com/MzTechnology97/k2-openhost-t113-bootstrap) | The slot B system: gadget, bridges, `k2oh-ctl`, firmware tools |
+| [kalico-k2pro](https://github.com/MzTechnology97/kalico-k2pro) | Kalico with the K2 Pro extras and the printer profile (`config/k2`) |
+| [mainsail-k2openhost](https://github.com/MzTechnology97/mainsail-k2openhost) | Mainsail with the CFS and motors panels |
+| [helixscreen](https://github.com/MzTechnology97/helixscreen) | HelixScreen for the printer's own screen |
+| [ha-k2-openhost](https://github.com/MzTechnology97/ha-k2-openhost) | Home Assistant integration and card for the CFS |
+| [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning) | Tuning of the closed-loop X/Y motors (early development) |
+| [k2-cfs-rfid-tools](https://github.com/MzTechnology97/k2-cfs-rfid-tools) | Experimental CFS firmware and RFID tools |
+| [k2-openhost-firmware-tools](https://github.com/MzTechnology97/k2-openhost-firmware-tools) | Read-only inventory of the boards' firmware |
 
-### kalico-k2pro
-
-`MzTechnology97/kalico-k2pro`, active branch `k2-pro-openhost`, is the integrated external-host Kalico target. It combines:
-
-- the Jacob/Kalico core lineage;
-- K2 Pro configuration baseline and machine-specific integration;
-- K2/Jacobean extras required by the machine;
-- external-host motor-control startup hardening;
-- the tracked Cartographer loader used by the separate Cartographer plugin package.
-
-### k2-pro-custom-firmware
-
-Fork of `Jacob10383/k2-plus-custom-firmware`, **archived on 2026-10-04**. Its `k2-openhost` branch keeps the history of the first K2 Pro/OpenHost changes to Jacobean's K2 extras. The extras are now maintained only in `kalico-k2pro` (no mirror). Upstream changes are reviewed directly against `Jacob10383/k2-plus-custom-firmware` and `Jacob10383/kalico`.
-
-### k2-openhost-t113-bootstrap
-
-The printer side: a K2-OpenHost system for the T113's slot B (USB gadget bridges, HelixScreen, Creality MCU/motor/CFS firmware updates), installed from the installer helper. See [T113 bootstrap](T113_BOOTSTRAP.md).
-
-### Cartographer3D plugin (official)
-
-The official [cartographer3d-plugin](https://github.com/Cartographer3D/cartographer3d-plugin) is used unchanged: it detects Kalico, handles non-critical MCU reconnection and provides `register_as_probe`. The former `cartographer3d-plugin-k2openhost` fork was archived on 2026-10-04. See [Cartographer3D](CARTOGRAPHER.md).
-
-## Verified transport
-
-| External host | T113 gadget | T113 UART | Target | Status |
-|---|---|---|---|---|
-| `/dev/ttyUSB0` | `/dev/ttyGS0` | `/dev/ttyS2` | Main MCU | verified |
-| `/dev/ttyUSB1` | `/dev/ttyGS1` | `/dev/ttyS3` | Nozzle MCU | verified |
-| `/dev/ttyUSB2` | `/dev/ttyGS2` | `/dev/ttyS5` | RS-485/CFS/closed-loop | verified |
-| `/dev/serial/by-id/...` | n/a | n/a | Cartographer via CM5 USB | target topology; final hardware validation pending |
-
-The three verified T113 channels operate through one composite USB gadget at USB 2.0 High-Speed.
-
-## External host runtime
-
-The validated host is an AArch64 CM5-class Linux system. Kalico's C helper has been rebuilt natively as ELF64/AArch64, avoiding reuse of binaries from the original 32-bit T113 environment.
-
-The host waits for the K2 transport devices before starting Kalico. Motor-control startup also includes an explicit startup delay and retry policy so the external host may boot faster than the K2 peripheral controllers without causing a permanent initialization failure.
-
-## Motion and homing
-
-The K2 Pro closed-loop X/Y controllers are handled through the shared RS-485 transport. Normal CoreXY G-code motion has been verified, as have X/Y sensorless/stall homing and correct Z direction.
-
-A complete homing cycle has been executed successfully using the original **PRTouch** stack as the active Z probe. This provides a known-good non-Cartographer baseline before Cartographer is reintroduced on direct USB.
-
-## Thermal and safety path
-
-Bed, nozzle and chamber heaters have been exercised from external Kalico, including PID tuning. An emergency shutdown test was performed while the heaters were active; heater load was removed and measured printer consumption returned to near-idle. This validates the host-side emergency-stop path for the tested heater outputs.
-
-## Resonance tooling
-
-A real resonance measurement has completed through **Klippain-ShakeTune** on the OpenHost stack, confirming that the nozzle accelerometer path and host-side analysis workflow operate with the external Kalico deployment.
-
-## RS-485 and CFS
-
-`ttyS5` works with ordinary serial userspace access at 230400 8N1 for the tested frames. It carries both CFS and motor-control traffic, so protections remain scoped to the CFS layer rather than globally blocking the transport.
-
-The CFS layer uses Jacobean K2 extras as the implementation baseline. K2-OpenHost adds only the compatibility/safety deltas required by K2 Pro testing, including K2 Pro 4-byte steady `BOX_STATE` decoding and protected observation mode.
-
-Observation mode was the first, read-only validation layer. The full Kalico service now runs the Box stack in operational mode (`observation_mode: false`), with RFID inventory and print-mapping metadata exposed through the native `box` object. Mapped printing with real tool changes is still pending validation.
-
-## Cartographer modes
-
-The official Cartographer plugin supports two integration roles:
-
-- `register_as_probe: true` — Cartographer owns the canonical `probe` object and `probe:z_virtual_endstop`;
-- `register_as_probe: false` — intended mixed mode where PRTouch remains the primary Z-reference probe and Cartographer stays available for scanning/mesh functions under its separate endstop namespace.
-
-Mixed mode support is implemented but not yet hardware-validated as a complete automatic Z workflow on OpenHost.
-
-## UI split
-
-The intended UI architecture remains HelixScreen or another lightweight UI on the T113 talking to Moonraker on the CM5. The external host stays authoritative for planning/control while the T113 handles display/touch and hardware bridging.
+Third-party components are used unchanged: the official [Cartographer3D plugin](https://github.com/Cartographer3D/cartographer3d-plugin), [Klippain Shake&Tune](https://github.com/Frix-x/klippain-shaketune), [moonraker-timelapse](https://github.com/mainsail-crew/moonraker-timelapse), [klipper-virtual-pins](https://github.com/pedrolamas/klipper-virtual-pins).
 
 ## Safety model
 
-The project moves from least invasive to more invasive tests:
+- Heater outputs have a 3 s `max_duration`: an MCU that stops getting updates switches them off.
+- A lost Main or Nozzle link shuts Klipper down in about 5 s; a lost RS-485 link pauses the print ([Serial link loss](SERIAL_LINK_LOSS.md)).
+- An emergency stop also cuts the MCU power rail (`estop_on_shutdown: m112`).
+- Updates, restarts, slot switches and firmware flashing are refused during a print.
 
-1. passive observation;
-2. read-only protocol queries;
-3. guarded runtime integration;
-4. controlled motion/thermal tests;
-5. full homing and resonance validation;
-6. only after validation, narrowly-scoped state-changing CFS functions;
-7. persistent deployment and unattended printing only after the complete print path is proven.
-
-No Main/Nozzle MCU reflashing has been required for the validated OpenHost transport. Kalico's own MCU firmware for those two boards is an optional, experimental extra: [Kalico MCU firmware](KALICO_MCU.md).
-
-Using OpenHost voids the manufacturer's warranty and carries risks of irreparable damage, firmware brick and fire; it is intended for experienced users only. The cameras and the external USB port also change role. See [Disclaimer and hardware limitations](DISCLAIMER.md).
-
-## T113 service GPIOs
-
-The T113 is not only a serial bridge: stock firmware uses local Linux GPIOs for motherboard service functions. The verified map includes `GPIO140/PE12 = MCU_PWR_EN`, `GPIO162/PF2 = nozzle-camera power`, `GPIO164/PF4 = buzzer`, `GPIO165/PF5 = USB_HUB_RST`, and `GPIO210/PG18 = UDISK power`.
-
-These are **not CM5 GPIOs**. The CM5 can only command them through a control plane running on the T113. The three `ttyGS0..2` gadget streams remain byte-transparent and must not be multiplexed with GPIO commands. See [T113 GPIOs](T113_GPIO.md).
+What has been verified on the printer, with dates, is in the [test status](TEST_STATUS.md). OpenHost voids the warranty and carries risks: read the [disclaimer](DISCLAIMER.md).

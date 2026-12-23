@@ -7,7 +7,7 @@ What the K2 Pro's CFS does on the RS-485 bus, as verified on the reference print
 The CFS shares the RS-485 bus with the closed-loop X/Y motors, at 230400 baud. K2-OpenHost carries it on the third gadget channel:
 
 ```text
-host /dev/serial/by-id/...-if02 <-> T113 /dev/ttyGS2 <-> /dev/ttyS5 <-> CFS and motors
+host /dev/k2-rs485 <-> T113 /dev/ttyGS2 <-> /dev/ttyS5 <-> CFS and motors
 ```
 
 ## Addressing

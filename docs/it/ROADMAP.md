@@ -1,6 +1,6 @@
 # Roadmap di K2-OpenHost
 
-Aggiornata il 23/12/2026.
+Aggiornata il 24/12/2026.
 
 ## Fatto
 
@@ -17,14 +17,14 @@ Aggiornata il 23/12/2026.
 - L'API dei parametri per i motori X/Y a circuito chiuso e il plugin [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning).
 - Misura del pressure advance con la cella di carico e pressure advance adattivo (sperimentali).
 - La pulizia dell'ugello per la mod del cestino con il wiper H2D.
+- L'installazione completa dell'helper su sistemi Debian 12 e 13 puliti, ripetuta dalla CI a ogni modifica e ogni settimana.
 
 ## Prossimi passi
 
-- **HelixScreen 1.0.6-k2oh.8**: l'elenco dei filamenti preso direttamente da Kalico, la scheda di recupero della CFS, i nomi dei preset di Orca; poi le verifiche sullo schermo del [piano dei test](HARDWARE_TEST_PLAN.md) (T6). Il fork ha una sua [roadmap](https://github.com/MzTechnology97/helixscreen/blob/k2-openhost/docs/k2-openhost/ROADMAP.md).
+- **HelixScreen 1.0.6-k2oh.12**, sulla stampante di riferimento dal 2 novembre 2026: le verifiche sullo schermo del [piano dei test](HARDWARE_TEST_PLAN.md) (T6). Il fork ha una sua [roadmap](https://github.com/MzTechnology97/helixscreen/blob/k2-openhost/docs/k2-openhost/ROADMAP.md).
 - **Le prove di stampa che mancano**: una stampa a due colori, una pausa con cambio di slot, la ripresa dopo un'interruzione di corrente su una stampante senza UPS, il Cartographer come unica sonda.
 - **Firmware della CFS**: R4 fino all'esaurimento completo di una bobina, poi decidere se sostituisce R3 come riferimento.
-- **Una nuova immagine dello slot B e una release completa**, così un'installazione nuova ha subito il fork di HelixScreen, `k2oh-setup helix-update` e i programmi aggiornati.
-- **Una seconda stampante**: un'installazione completa su un host nuovo, seguendo solo la documentazione.
+- **Una seconda stampante**: tutto il percorso, host nuovo e slot B compresi, seguendo solo la documentazione.
 - **Firmware MCU Kalico**: `z_align` nativo e un ripristino ai file Creality sull'hardware, prima che smetta di essere sperimentale.
 - **k2-motor-tuning**: il giro in un clic e la ricerca dei limiti sull'hardware.
 

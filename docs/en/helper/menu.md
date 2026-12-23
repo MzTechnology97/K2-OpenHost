@@ -20,11 +20,12 @@
 | 9 | Shake&Tune | Klippain Shake&Tune resonance tools. |
 | 10 | Timelapse | Moonraker timelapse (the K2 profile ships its macros). |
 | 11 | Crowsnest | Webcam streaming. With the K2 Plus 1080p Creality CAM connected it also sets `max_fps: 25` and the camera controls (`install creality-cam` does only that step). See [Camera](../CAMERA.md). |
-| 12 | Host MCU | `[mcu rpi]`: GPIO, accelerometer and temperature of the host board. |
+| 12 | Host MCU | `[mcu rpi]`: GPIO and accelerometer of the host board. The profile ships the section commented out; this entry installs `klipper-mcu` and enables it. |
 | 13 | Spoolman | Connection to an existing Spoolman server. |
 | 14 | Mobileraker | Mobileraker companion (phone notifications). |
 | 15 | OctoEverywhere | Remote access. |
 | 36 | Host fan from Klipper | The CM5 CPU fan driven by `[host_fan]`: udev rule, `klipper.service` drop-in, `macros/host_fan.cfg`. See [Host and CPU fan](../HOST.md#cpu-fan). |
+| 37 | Mainsail axis twist switch | Installs [klipper-virtual-pins](https://github.com/pedrolamas/klipper-virtual-pins) (third party) and includes `macros/openhost_controls.cfg`: the axis twist calibration of `START_PRINT` can be switched from Mainsail. |
 
 ## Maintenance
 

@@ -1,11 +1,11 @@
 # Bootstrap del T113 (slot B)
 
-Aggiornato: **6 ottobre 2026**. [English](../en/T113_BOOTSTRAP.md)
+Aggiornato: **24 dicembre 2026**. [English](../en/T113_BOOTSTRAP.md)
 
-Stato: **in uso sulla stampante di riferimento dal 6 ottobre 2026** (bootstrap 0.1.1, base 1.1.0.94): lo slot B è confermato come predefinito e provato con uno spegnimento completo. Le schede sono state aggiornate alla 1.1.7.0 di Creality con `k2oh-mcu-fw update`; le correzioni emerse sono nel bootstrap 0.1.2 (vedi [Stato](#stato)). Leggi prima l'[esclusione di responsabilità](DISCLAIMER.md).
+Stato: **in uso sulla stampante di riferimento dal 6 ottobre 2026** (base 1.1.0.94, programmi 0.1.3): lo slot B è quello predefinito e la stampante ci stampa ogni giorno. Le schede usano i file della 1.1.7.0 di Creality, scritti dallo slot B (vedi [Stato](#stato)). Leggi prima l'[esclusione di responsabilità](DISCLAIMER.md).
 
 > [!IMPORTANT]
-> Questo lavoro è stato preparato e provato sul firmware originale della K2 Pro **1.1.0.94**, la versione della stampante di riferimento. Le versioni Creality più recenti sono accettate con un avviso, ma **su firmware diversi dalla 1.1.0.94 il corretto funzionamento del bootstrap e della modalità USB gadget (OTG) del T113 non è garantito.** La build dello slot B rifiuta una versione in cui gli script di avvio che modifica sono diversi da quelli verificati; nella 1.1.7.0 sono identici.
+> Questo lavoro è stato preparato e provato sul firmware originale della K2 Pro **1.1.0.94**, la versione della stampante di riferimento. Le versioni Creality più recenti sono accettate con un avviso, ma **su firmware diversi dalla 1.1.0.94 il corretto funzionamento del bootstrap e della modalità USB gadget (OTG) del T113 non è garantito.** La build dello slot B rifiuta una versione in cui gli script di avvio che modifica sono diversi da quelli verificati; la build riesce anche dalle versioni 1.1.7.0, 1.1.7.1 e 1.1.8.3 (controllato il 24 dicembre 2026, mai avviate).
 
 Il bootstrap del T113 prepara la scheda T113 della K2 Pro per K2-OpenHost. È sviluppato in un repository dedicato, **[k2-openhost-t113-bootstrap](https://github.com/MzTechnology97/k2-openhost-t113-bootstrap)**, che contiene la guida completa passo per passo. Si installa dall'host esterno con il [K2-OpenHost Installer Helper](https://github.com/MzTechnology97/k2-openhost-installer-helper): la voce 23 del menu (`./helper.sh t113 check`) controlla la stampante in sola lettura, e la voce 24 (`./helper.sh t113 install`) clona il repository del bootstrap ed esegue tutto via SSH.
 
@@ -76,12 +76,14 @@ Lo slot A riscrive i file della sua versione al suo prossimo avvio: lo script or
 | Elemento | Stato |
 | --- | --- |
 | Build dello slot B (file per file rispetto all'originale), download/MD5 dell'OTA originale, script con BusyBox/Python 3.9 della stampante | verificati offline sulla 1.1.0.94 |
-| Versione più recente 1.1.7.0 | stessi script di avvio, servizi e kernel con gadget; lo slot B si costruisce con l'avviso "non provata"; non avviato |
+| Versioni più recenti 1.1.7.0, 1.1.7.1 e 1.1.8.3 | lo slot B si costruisce con l'avviso "non provata" (24 dicembre 2026); non avviate |
 | Bridge con pseudo-terminali, estrazione firmware rispetto a `unsquashfs`, download della 1.1.7.0, piano CFS, installazione di HelixScreen (chroot) | verificati offline |
 | Prima installazione e avvio di prova, 0.1.0 (6 ottobre 2026) | slot B scritto e riletto, avvio di prova e ritorno allo slot A riusciti; gadget, bridge, `k2oh-ctl` e HelixScreen funzionanti. Sei problemi trovati: schede non avviate, chiave host SSH diversa, nomi by-id diversi, HelixScreen vedeva 0 MB liberi, attesa di 120 s di HelixScreen; nell'helper, `boot-b` non riavviava mai. Corretti nel bootstrap 0.1.1 e nell'helper ([bootstrap#8](https://github.com/MzTechnology97/k2-openhost-t113-bootstrap/pull/8), [helper#12](https://github.com/MzTechnology97/k2-openhost-installer-helper/pull/12)) |
 | 0.1.1 sulla stampante di riferimento (6 ottobre 2026) | installazione, avvio di prova e `boot-a` con l'helper; schede avviate da `k2oh-mcu` all'avvio; slot B confermato; **spegnimento e riaccensione completi**: lo slot B è partito da solo e Klipper sul CM5 era pronto senza `FIRMWARE_RESTART`, CFS OK, `[k2_t113]` connesso, HelixScreen sul pannello |
 | `k2oh-mcu-fw update` alla 1.1.7.0 (6 ottobre 2026) | motori ed estrusore `mot2_…071` → `081`, RFID `009` → `010`, Main e Nozzle invariate, tutte avviate; dopo, Klipper, CFS e motori a posto. È stato aggiornato anche il CFS (113 → 153) senza `--cfs`: corretto nella 0.1.2 |
-| Immagine CFS personalizzata (`--cfs-image`, 6 ottobre 2026) | scritta, ma il loader del CFS ha rifiutato di avviarla (`start_app NACK`): la 0.1.1 chiamava la copia con il suo SHA-256, che `mcu_util_485` ha scritto come versione. Ripristinato con lo stock 153. Corretto nella 0.1.2; l'immagine è in revisione |
-| Ancora da provare sull'hardware | un `apply --cfs` originale con la lista CFS messa da parte della 0.1.2; un'immagine CFS personalizzata rivista; l'installazione dell'immagine 0.1.2 (i suoi due strumenti corretti sono stati copiati a mano nello slot B in uso) |
+| Immagine CFS personalizzata (`--cfs-image`, 6 ottobre 2026) | scritta, ma il loader del CFS ha rifiutato di avviarla (`start_app NACK`): la 0.1.1 chiamava la copia con il suo SHA-256, che `mcu_util_485` ha scritto come versione. Ripristinato con lo stock 153. Corretto nella 0.1.2; da allora le immagini CFS personalizzate si scrivono così ([versioni](cfs-firmware/versions.md)) |
+| Programmi 0.1.3 con `t113 update` | slot B in uso aggiornato senza reinstallare |
+| Fork di HelixScreen `1.0.6-k2oh.8` con `k2oh-setup helix-update` | installato il 1° novembre 2026; k2oh.12 in uso dal 2 novembre 2026 |
+| Ancora da provare sull'hardware | un `apply --cfs` originale con la lista CFS messa da parte; l'installazione di un'immagine costruita dalla 0.1.2 in poi (la stampante di riferimento ha l'immagine 0.1.1 con i programmi aggiornati); una versione di base diversa dalla 1.1.0.94 |
 
-Un control plane per gli altri GPIO di servizio del T113 ([GPIO di servizio T113](T113_GPIO.md)) potrà vivere nello slot B più avanti. Non fa parte di questa versione.
+L'alimentazione delle MCU e il buzzer si comandano con `k2oh-ctl` ([comandi della T113](installation/printer.md)); le altre linee di servizio sono elencate in [GPIO di servizio T113](T113_GPIO.md).

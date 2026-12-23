@@ -10,8 +10,8 @@ Trova il tuo sintomo, controlla la causa, applica la soluzione. Parti da `./help
 | Cosa vedi | Causa | Soluzione |
 | --- | --- | --- |
 | `lsusb` non mostra `0525:a4a6` | Cavo nella porta sbagliata, cavo di sola ricarica, oppure la T113 non è sullo slot B | Cavo dati nella porta Micro-USB **di servizio** della T113 ([foto](../getting-started/requirements.md#dove-si-trova-la-porta-micro-usb-di-servizio)); `./helper.sh t113 status` deve mostrare lo slot B |
-| `0525:a4a6` presente, nessun `/dev/k2-*` | Manca la regola udev | Menu 19 dell'helper (nomi seriali) |
-| `0525:a4a6` presente, nemmeno `/dev/ttyUSB*` | `usbserial` non ha preso il gadget | `sudo sh ~/k2-openhost-t113-bootstrap/host/k2oh-host-usbserial install` |
+| `0525:a4a6` presente, nessun `/dev/k2-*` | Manca la regola udev | Menu 3 dell'helper (preparazione dell'host): installa la regola |
+| `0525:a4a6` presente, nemmeno `/dev/ttyUSB*` | `usbserial` non ha preso il gadget | Menu 3 dell'helper, che rende permanente il collegamento |
 | Il gadget compare e scompare | Cavo allentato o scadente, cavo in tensione | Usa un buon **cavo dati a 90°**, corto, e fissalo |
 | Dopo un aggiornamento del kernel non funziona nulla | Kernel nuovo senza `usbserial` | `modinfo -k <versione> usbserial`; il controllo di salute lo segnala dopo apt |
 

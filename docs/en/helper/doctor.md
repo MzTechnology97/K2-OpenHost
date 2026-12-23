@@ -28,6 +28,7 @@ Red `✘` lines say what is wrong and how to fix it. Common ones:
 | `the K2 gadget (0525:a4a6) is not connected` | Data cable in the K2 **service** Micro-USB port; T113 bridges running (slot B booted); `lsusb` must list *Linux-USB Serial Gadget*. |
 | `interface .. is /dev/ttyUSBx but printer.cfg uses ...` | Menu 19 (stable serial names), then restart Klipper. |
 | `process … also uses /dev/ttyUSBx` | A second reader takes bytes meant for Klipper: stop that process. For the old Cartographer demux: `scripts/system.sh retire-demux`. |
+| `Klipper is not connected to Moonraker` | The printer is not connected or slot B is not running: fix the *T113 USB gadget* lines first. If they are green, read `klippy.log`. |
 | `RS-485 link LOST` | No RS-485 replies: other readers, T113 RS-485 bridge, CFS power. |
 
 When asking for help, attach the doctor output and `~/printer_data/logs/klippy.log`.

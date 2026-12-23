@@ -1,141 +1,73 @@
 # Architettura K2-OpenHost
 
-Stato: **sperimentale, validato a fasi su hardware**. Stampante target: **Creality K2 Pro**.
+Aggiornato: **24 dicembre 2026**. [English](../en/ARCHITECTURE.md)
 
-Ultimo aggiornamento architetturale: **2 ottobre 2026**.
-
-## Obiettivo
-
-Il progetto mantiene l'elettronica originale della K2 Pro e sposta il carico principale di pianificazione Kalico/Klipper su un host Linux esterno. Il T113 rimane come piattaforma fisica per display/touch e come bridge trasparente verso Main MCU, Nozzle MCU e bus RS-485 originali.
+K2-OpenHost mantiene l'elettronica originale della **Creality K2 Pro** e sposta Kalico su un host Linux esterno. La scheda T113 della stampante tiene lo schermo e porta i tre bus originali all'host. Per un'introduzione semplice leggi [Come funziona](getting-started/how-it-works.md); questa pagina raccoglie le scelte di progetto.
 
 ```text
-LCD/touch K2
+LCD + touch della K2
     |
-Allwinner T113 (Tina Linux)
-    |-- UI / futuro HelixScreen
-    |-- USB ConfigFS gadget
+Allwinner T113, slot B (Linux di Creality + programmi K2-OpenHost)
+    |-- HelixScreen, k2oh-ctl
+    |-- USB gadget, tre funzioni Generic Serial
     |-- ttyGS0 <-> ttyS2  Main MCU
     |-- ttyGS1 <-> ttyS3  Nozzle MCU
-    `-- ttyGS2 <-> ttyS5  RS-485 / CFS / closed-loop
+    `-- ttyGS2 <-> ttyS5  RS-485: CFS, motori X/Y
            |
-           | Micro-USB di servizio
+           | Micro-USB di servizio, USB 2.0 High-Speed
            v
-Host Linux esterno / Raspberry Pi CM5
-    |-- Kalico (kalico-k2pro:k2-pro-openhost)
-    |-- Moonraker
-    |-- Mainsail/Fluidd
-    |-- extra specifici K2
-    `-- USB host diretto <-> Cartographer
+Host Linux esterno (riferimento: Raspberry Pi CM5)
+    |-- Kalico (kalico-k2pro, branch k2-pro-openhost)
+    |-- Moonraker, Mainsail K2-OpenHost, Crowsnest
+    `-- USB diretto: Cartographer (opzionale), telecamera della camera
 ```
 
-## Perché Cartographer passa direttamente al CM5
+## Trasporto
 
-È stato prototipato un percorso Cartographer attraverso T113, MUX/DEMUX e gadget USB. Il test ha trasportato realmente i dati MCU Cartographer, ma ha anche evidenziato due problemi non necessari nell'architettura finale:
+| Dispositivo sull'host | Gadget T113 | UART T113 | Destinazione |
+| --- | --- | --- | --- |
+| `/dev/k2-main` | `ttyGS0` | `ttyS2` | Main MCU |
+| `/dev/k2-nozzle` | `ttyGS1` | `ttyS3` | Nozzle MCU |
+| `/dev/k2-rs485` | `ttyGS2` | `ttyS5` | RS-485: CFS e motori X/Y closed-loop |
+| `/dev/k2-cartographer` | - | - | Cartographer, collegato all'host |
 
-1. il reset/re-enumeration di Cartographer può cambiare la PTY lato T113 e richiede logica di riapertura/reconnect robusta;
-2. condividere il canale gadget non porta vantaggi quando Cartographer può collegarsi nativamente alla USB host del CM5.
+- I tre canali vanno a 230400 baud in un unico gadget composito. I nomi `/dev/k2-*` vengono da una regola udev e sono gli stessi sullo slot A e sullo slot B.
+- I bridge sono **trasparenti ai byte**: un processo per bus, nessuna interpretazione sulla T113. Ogni estremo può essere aperto da un solo processo; un secondo lettore si prende dei byte ([USB gadget](USB_GADGET.md), [Bridge USB](USB_BRIDGE.md)).
+- I comandi GPIO non passano mai dai tre canali. Le linee di servizio della T113 (alimentazione delle MCU, buzzer) si raggiungono con `k2oh-ctl` via rete ([GPIO della T113](T113_GPIO.md)).
 
-Per questo i tre canali gadget restano dedicati ai bus originali K2 e **Cartographer diretto USB sul CM5** diventa la topologia preferita. Sul CM5 va usato un path persistente `/dev/serial/by-id/...`.
+## Scelte di progetto
 
-## Livelli repository
+| Scelta | Perché |
+| --- | --- |
+| La T113 ha un sistema suo nello **slot B** | Lo slot A resta come lo ha fatto Creality, e spegnere e riaccendere durante un avvio di prova ci torna ([Bootstrap della T113](T113_BOOTSTRAP.md)). |
+| Sulle schede resta il firmware MCU di Creality | Il trasporto non richiede flash. Il [firmware MCU di Kalico](KALICO_MCU.md) è un'opzione sperimentale. |
+| Cartographer sulla USB dell'host | Un multiplexer sul terzo canale gadget ne trasportava i dati, ma i reset e un bridge duplicato lo rendevano fragile. |
+| Le protezioni della CFS stanno nel livello CFS | I motori usano lo stesso bus RS-485: bloccare il trasporto fermerebbe anche loro. |
+| Klipper aspetta i canali all'avvio | L'host parte prima o dopo la stampante. Il controllo all'avvio aspetta, e l'avvio dei motori riprova. |
+| Le estensioni K2 stanno in un posto solo | Le estensioni di Jacob10383 e le modifiche per la K2 Pro si mantengono solo in `kalico-k2pro`; le novità upstream si confrontano con i suoi repository. |
 
-### K2-OpenHost
+## Repository
 
-Architettura canonica, osservazioni hardware, risultati dei test e roadmap.
+| Repository | Ruolo |
+| --- | --- |
+| [K2-OpenHost](https://github.com/MzTechnology97/K2-OpenHost) | Questa wiki, il manifest delle release, plugin e profili di OrcaSlicer |
+| [k2-openhost-installer-helper](https://github.com/MzTechnology97/k2-openhost-installer-helper) | Installa e mantiene l'host, installa il lato T113 via SSH |
+| [k2-openhost-t113-bootstrap](https://github.com/MzTechnology97/k2-openhost-t113-bootstrap) | Il sistema dello slot B: gadget, bridge, `k2oh-ctl`, strumenti per i firmware |
+| [kalico-k2pro](https://github.com/MzTechnology97/kalico-k2pro) | Kalico con le estensioni per la K2 Pro e il profilo della stampante (`config/k2`) |
+| [mainsail-k2openhost](https://github.com/MzTechnology97/mainsail-k2openhost) | Mainsail con i pannelli della CFS e dei motori |
+| [helixscreen](https://github.com/MzTechnology97/helixscreen) | HelixScreen per lo schermo della stampante |
+| [ha-k2-openhost](https://github.com/MzTechnology97/ha-k2-openhost) | Integrazione e scheda della CFS per Home Assistant |
+| [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning) | Regolazione dei motori X/Y closed-loop (sviluppo iniziale) |
+| [k2-cfs-rfid-tools](https://github.com/MzTechnology97/k2-cfs-rfid-tools) | Firmware sperimentale della CFS e strumenti RFID |
+| [k2-openhost-firmware-tools](https://github.com/MzTechnology97/k2-openhost-firmware-tools) | Inventario in sola lettura dei firmware delle schede |
 
-### kalico-k2pro
-
-`MzTechnology97/kalico-k2pro`, branch attivo `k2-pro-openhost`, è il target Kalico integrato per host esterno. Combina:
-
-- lineage Jacob/Kalico;
-- baseline e integrazione K2 Pro;
-- extra K2/Jacobean richiesti dalla macchina;
-- hardening dello startup motor-control per l'avvio da host esterno;
-- loader Cartographer tracciato usato dal plugin Cartographer separato.
-
-### k2-pro-custom-firmware
-
-Fork di `Jacob10383/k2-plus-custom-firmware`, **archiviato il 4 ottobre 2026**. Il suo branch `k2-openhost` conserva la storia delle prime modifiche K2 Pro/OpenHost agli extra K2 di Jacobean. Gli extra ora si mantengono solo in `kalico-k2pro` (nessuna copia speculare). Le modifiche upstream si confrontano direttamente con `Jacob10383/k2-plus-custom-firmware` e `Jacob10383/kalico`.
-
-### k2-openhost-t113-bootstrap
-
-Il lato stampante: un sistema K2-OpenHost per lo slot B del T113 (bridge USB gadget, HelixScreen, aggiornamento firmware Creality di MCU, motori e CFS), installato dall'installer helper. Vedi [Bootstrap del T113](T113_BOOTSTRAP.md).
-
-### Plugin Cartographer3D (ufficiale)
-
-Si usa il [cartographer3d-plugin](https://github.com/Cartographer3D/cartographer3d-plugin) ufficiale senza modifiche: riconosce Kalico, gestisce la riconnessione dell'MCU "non critical" e offre `register_as_probe`. Il vecchio fork `cartographer3d-plugin-k2openhost` è stato archiviato il 4 ottobre 2026. Vedi [Cartographer3D](CARTOGRAPHER.md).
-
-## Trasporto verificato
-
-| Host esterno | Gadget T113 | UART T113 | Destinazione | Stato |
-|---|---|---|---|---|
-| `/dev/ttyUSB0` | `/dev/ttyGS0` | `/dev/ttyS2` | Main MCU | verificato |
-| `/dev/ttyUSB1` | `/dev/ttyGS1` | `/dev/ttyS3` | Nozzle MCU | verificato |
-| `/dev/ttyUSB2` | `/dev/ttyGS2` | `/dev/ttyS5` | RS-485/CFS/closed-loop | verificato |
-| `/dev/serial/by-id/...` | n/a | n/a | Cartographer via USB CM5 | topologia target; validazione hardware finale pendente |
-
-I tre canali T113 verificati viaggiano sullo stesso gadget USB composito a USB 2.0 High-Speed.
-
-
-## GPIO di servizio del T113
-
-Il T113 non è soltanto un bridge seriale: il firmware stock usa GPIO Linux locali per alcune funzioni motherboard. La mappa verificata include `GRIO140/PE12 = MCU_PWR_EN`, `GPIO162/PF2 = nozzle-camera power`, `GRIO164/PF4 = buzzer`, `GRIO165/PF5 = USB_HUB_RST` `GPIO210/PG18 = UDISK power`.
-
-Questi segnali **non sono GPIO del CM5**. Il CM5 potrà comandarli solo attraverso un control plane sul T113. I tre stream gadget `ttyGS0..2` restano byte-transparent e non devono essere multiplexati con comandi GPIO. Vedi [GPIO T113](T113_GPIO.md).
-
-## Runtime host esterno
-
-Il target validato è un host Linux AArch64 basato su CM5. Il C helper di Kalico viene ricompilato nativamente come ELF64/AArch64, senza riutilizzare binari della piattaforma T113 a 32 bit.
-
-Il servizio Kalico attende la disponibilità dei trasporti K2 prima dell'avvio. Anche il motor-control usa startup delay e retry per tollerare il caso in cui il CM5 si avvii più velocemente dei controller periferici K2.
-
-## Movimento e homing
-
-I controller closed-loop X/Y della K2 Pro sono gestiti sul bus RS-485 condiviso. Sono stati verificati movimenti CoreXY normali via G-code, homing sensorless/stall su X/Y e direzione Z corretta.
-
-È stato eseguito con successo un homing completo usando il **PRTouch** originale come probe Z attivo. Questo costituisce la baseline nota funzionante prima di reintrodurre Cartographer via USB diretta.
-
-## Termica e sicurezza
-
-Bed, nozzle e chamber heater sono stati testati da Kalico esterno, inclusi i PID tuning. È stato inoltre eseguito un emergency shutdown con gli heater attivi: il carico termico è stato rimosso e il consumo della stampante è tornato quasi al livello idle.
-
-## Test risonanza
-
-Un test reale della risonanza con **Klippain-ShakeTune** è stato completato con successo sullo stack OpenHost, confermando il percorso dell'accelerometro nozzle e l'analisi lato host esterno.
-
-## RS-485 e CFS
-
-`ttyS5` funziona con accesso seriale userspace a 230400 8N1 per i frame testati. Il bus trasporta sia CFS sia motor-control, quindi le protezioni restano limitate allo stack CFS.
-
-Il layer CFS usa gli extra K2 Jacobean come baseline, con supporto `BOX_STATE` steady K2 Pro a 4 byte e `observation_mode` protetto.
-
-La observation mode è stata il primo livello di validazione in sola lettura. Il servizio Kalico completo esegue ora lo stack Box in modalità operativa (`observation_mode: false`), con inventario RFID e metadata di mappatura stampa esposti tramite l'oggetto nativo `box`. La stampa mappata con cambi materiale reali resta da validare.
-
-## Modalità Cartographer
-
-Il plugin Cartographer ufficiale supporta due ruoli:
-
-- `register_as_probe: true` — Cartographer possiede l'oggetto `probe` canonico e `probe:z_virtual_endstop`;
-- `register_as_probe: false` — base per mixed mode, dove PRTouch resta il probe principale per il riferimento Z e Cartographer rimane disponibile per scan/mesh con namespace endstop separato.
-
-Il mixed mode è implementato nel plugin ma non è ancora validato sull'intero workflow Z automatico OpenHost.
-
-## UI
-
-L'obiettivo resta HelixScreen o altra UI leggera sul T113 collegata a Moonraker sul CM5. Il CM5 resta autorevole per planning/controllo; il T113 gestisce display/touch e bridge hardware.
+I componenti di terze parti si usano senza modifiche: il [plugin Cartographer3D](https://github.com/Cartographer3D/cartographer3d-plugin) ufficiale, [Klippain Shake&Tune](https://github.com/Frix-x/klippain-shaketune), [moonraker-timelapse](https://github.com/mainsail-crew/moonraker-timelapse), [klipper-virtual-pins](https://github.com/pedrolamas/klipper-virtual-pins).
 
 ## Modello di sicurezza
 
-Il progetto procede per livelli:
+- Le uscite dei riscaldatori hanno un `max_duration` di 3 s: una MCU che non riceve più aggiornamenti le spegne.
+- Un collegamento Main o Nozzle perso manda Klipper in shutdown in circa 5 s; un collegamento RS-485 perso mette in pausa la stampa ([Perdita del collegamento seriale](SERIAL_LINK_LOSS.md)).
+- L'arresto di emergenza taglia anche l'alimentazione delle MCU (`estop_on_shutdown: m112`).
+- Aggiornamenti, riavvii, cambi di slot e flash dei firmware vengono rifiutati durante una stampa.
 
-1. osservazione passiva;
-2. query read-only;
-3. integrazione runtime protetta;
-4. test controllati movimento/termica;
-5. homing completo e test risonanza;
-6. solo dopo validazione, funzioni CFS mutanti strettamente controllate;
-7. deployment persistente e stampa non supervisionata solo dopo validazione completa del print path.
-
-Non è stato necessario riflashare Main MCU o Nozzle MCU per i test OpenHost validati. Il firmware MCU di Kalico per queste due schede è un extra facoltativo e sperimentale: [Firmware MCU Kalico](KALICO_MCU.md).
-
-L'uso di OpenHost invalida la garanzia del produttore e comporta rischi di danni irreparabili, brick del firmware e incendio; è pensato solo per utenti esperti. Anche le fotocamere e la porta USB esterna cambiano ruolo. Vedi [Esclusione di responsabilità e limiti hardware](DISCLAIMER.md).
+Cosa è stato verificato sulla stampante, con le date, è nello [stato dei test](TEST_STATUS.md). OpenHost invalida la garanzia e comporta rischi: leggi l'[esclusione di responsabilità](DISCLAIMER.md).

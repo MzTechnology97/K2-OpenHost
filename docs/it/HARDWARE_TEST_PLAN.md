@@ -22,7 +22,7 @@ Test da fare accanto alla stampante. Ognuno dice cosa preparare, cosa fare, cosa
 | T3 | Cambio automatico a fine bobina | 40 min | passato il 06/10, 15/10 e 16/10 |
 | T4 | Ripresa dopo un'interruzione di corrente | 60 min | da fare |
 | T5 | Cartographer | sessione a parte | modalità mista passata il 26/10/2026, sonda unica da fare |
-| T6 | HelixScreen 1.0.6-k2oh.8 sullo schermo | 30 min | da fare |
+| T6 | HelixScreen 1.0.6-k2oh.12 sullo schermo | 30 min | da fare |
 
 ## T1: pausa e cambio di slot
 
@@ -73,7 +73,7 @@ La stampante di riferimento è sotto UPS con `[power_loss_recovery]` e `z_align`
 
 La modalità mista (PRTouch per Z, Cartographer per la mesh) è verificata. Per usare solo il Cartographer segui [Cartographer3D](CARTOGRAPHER.md): `register_as_probe: True`, calibrazione di scansione e di contatto, poi homing, mesh e un primo strato.
 
-## T6: HelixScreen 1.0.6-k2oh.8
+## T6: HelixScreen 1.0.6-k2oh.12
 
 Sullo schermo della stampante, a stampante ferma.
 

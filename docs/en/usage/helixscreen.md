@@ -2,7 +2,7 @@
 
 In slot B the printer's own touch screen runs **HelixScreen**, connected to Moonraker on the host. The T113 bootstrap installs it on the first boot of slot B, already pointed at the host.
 
-K2-OpenHost uses its own fork, **[MzTechnology97/helixscreen](https://github.com/MzTechnology97/helixscreen)** (branch `k2-openhost`), based on prestonbrown's [HelixScreen](https://github.com/prestonbrown/helixscreen). Fork versions are the base version plus our build number: `1.0.6-k2oh.8` is the eighth build on 1.0.6.
+K2-OpenHost uses its own fork, **[MzTechnology97/helixscreen](https://github.com/MzTechnology97/helixscreen)** (branch `k2-openhost`), based on prestonbrown's [HelixScreen](https://github.com/prestonbrown/helixscreen). Fork versions are the base version plus our build number: `1.0.6-k2oh.12` is the twelfth build on 1.0.6.
 
 ## The K2-OpenHost interface
 
@@ -43,6 +43,7 @@ Earlier builds used the `k2oh-helix-filaments` service on the T113 to rewrite He
 | Remaining filament | Not shown | Remaining metres and fill bar, from the CFS or Kalico's estimate (see [Remaining filament](../cfs-firmware/remaining.md)) |
 | Filament list | HelixScreen's own presets | Kalico's library |
 | "Connection Failed" after a network drop | Stays on screen in languages other than English | Closes by itself when the connection is back |
+| Load on the T113 | Draws status updates into the blanked screen; repaints the print view on every temperature update | No drawing while the screen is off; only what changed is repainted; the CFS page opens faster |
 | Moonraker wait at boot | `127.0.0.1:7125`, reset by every update | The Moonraker host in HelixScreen's settings |
 | Camera server on the T113 (`ustreamer`) | Always installed | Skipped when the T113 has no `/dev/video0` |
 | In-app updates | From upstream's releases | Only from the fork's releases |
@@ -57,10 +58,10 @@ Planned work is in the [fork roadmap](https://github.com/MzTechnology97/helixscr
 
   ```sh
   # on the host
-  curl -fLO https://github.com/MzTechnology97/helixscreen/releases/download/v1.0.6-k2oh.8/helixscreen-k2-v1.0.6-k2oh.8.tar.gz
-  scp -O helixscreen-k2-v1.0.6-k2oh.8.tar.gz root@<printer-IP>:/mnt/UDISK/
+  curl -fLO https://github.com/MzTechnology97/helixscreen/releases/download/v1.0.6-k2oh.12/helixscreen-k2-v1.0.6-k2oh.12.tar.gz
+  scp -O helixscreen-k2-v1.0.6-k2oh.12.tar.gz root@<printer-IP>:/mnt/UDISK/
   # on the printer (SSH)
-  k2oh-setup helix-update /mnt/UDISK/helixscreen-k2-v1.0.6-k2oh.8.tar.gz
+  k2oh-setup helix-update /mnt/UDISK/helixscreen-k2-v1.0.6-k2oh.12.tar.gz
   ```
 
   `helix-update` refuses while the printer is printing or when the host does not answer. It saves HelixScreen (settings included) and its init scripts to `/mnt/UDISK/.k2openhost/helix-backup/<date>`, runs the release's installer, then puts back the wait on the host's Moonraker and turns the camera server off.

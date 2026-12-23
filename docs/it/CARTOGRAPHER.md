@@ -13,9 +13,9 @@ Il vecchio fork `cartographer3d-plugin-k2openhost` (base ufficiale di marzo 2026
 I tre canali USB gadget del T113 restano dedicati ai bus della K2. Cartographer si collega **direttamente a una porta USB dell'host esterno**:
 
 ```text
-T113 ttyS2 -> ttyGS0 -> host /dev/ttyUSB0  (Main MCU)
-T113 ttyS3 -> ttyGS1 -> host /dev/ttyUSB1  (Nozzle MCU)
-T113 ttyS5 -> ttyGS2 -> host /dev/ttyUSB2  (RS-485 / CFS / closed loop)
+T113 ttyS2 -> ttyGS0 -> host /dev/k2-main    (Main MCU)
+T113 ttyS3 -> ttyGS1 -> host /dev/k2-nozzle  (Nozzle MCU)
+T113 ttyS5 -> ttyGS2 -> host /dev/k2-rs485   (RS-485 / CFS / closed loop)
 Cartographer USB ----------------------> host USB  (/dev/k2-cartographer)
 ```
 

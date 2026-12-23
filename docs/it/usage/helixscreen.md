@@ -2,7 +2,7 @@
 
 Nello slot B lo schermo touch della stampante esegue **HelixScreen**, collegato a Moonraker sull'host. Il bootstrap della T113 lo installa al primo avvio dello slot B, già puntato all'host.
 
-K2-OpenHost usa un suo fork, **[MzTechnology97/helixscreen](https://github.com/MzTechnology97/helixscreen)** (ramo `k2-openhost`), basato su [HelixScreen](https://github.com/prestonbrown/helixscreen) di prestonbrown. Le versioni del fork sono la versione di base più il nostro numero di build: `1.0.6-k2oh.8` è l'ottava build sulla 1.0.6.
+K2-OpenHost usa un suo fork, **[MzTechnology97/helixscreen](https://github.com/MzTechnology97/helixscreen)** (ramo `k2-openhost`), basato su [HelixScreen](https://github.com/prestonbrown/helixscreen) di prestonbrown. Le versioni del fork sono la versione di base più il nostro numero di build: `1.0.6-k2oh.12` è la dodicesima build sulla 1.0.6.
 
 ## L'interfaccia K2-OpenHost
 
@@ -43,6 +43,7 @@ Le build precedenti usavano il servizio `k2oh-helix-filaments` sulla T113, che r
 | Filamento residuo | Non mostrato | Metri residui e barra, dalla CFS o dalla stima di Kalico (vedi [Filamento residuo](../cfs-firmware/remaining.md)) |
 | Elenco filamenti | I preset di HelixScreen | La libreria di Kalico |
 | "Connessione fallita" dopo una caduta di rete | Resta sullo schermo nelle lingue diverse dall'inglese | Si chiude da sola quando la connessione torna |
+| Carico sulla T113 | Disegna gli aggiornamenti anche a schermo spento; ridisegna la vista di stampa a ogni temperatura | A schermo spento non disegna; ridisegna solo ciò che cambia; la pagina CFS si apre prima |
 | Attesa di Moonraker all'avvio | `127.0.0.1:7125`, ripristinato da ogni aggiornamento | L'host Moonraker delle impostazioni di HelixScreen |
 | Server della telecamera sulla T113 (`ustreamer`) | Sempre installato | Saltato quando la T113 non ha `/dev/video0` |
 | Aggiornamenti dall'app | Dalle release di upstream | Solo dalle release del fork |
@@ -57,10 +58,10 @@ Il lavoro previsto è nella [roadmap del fork](https://github.com/MzTechnology97
 
   ```sh
   # sull'host
-  curl -fLO https://github.com/MzTechnology97/helixscreen/releases/download/v1.0.6-k2oh.8/helixscreen-k2-v1.0.6-k2oh.8.tar.gz
-  scp -O helixscreen-k2-v1.0.6-k2oh.8.tar.gz root@<IP-stampante>:/mnt/UDISK/
+  curl -fLO https://github.com/MzTechnology97/helixscreen/releases/download/v1.0.6-k2oh.12/helixscreen-k2-v1.0.6-k2oh.12.tar.gz
+  scp -O helixscreen-k2-v1.0.6-k2oh.12.tar.gz root@<IP-stampante>:/mnt/UDISK/
   # sulla stampante (SSH)
-  k2oh-setup helix-update /mnt/UDISK/helixscreen-k2-v1.0.6-k2oh.8.tar.gz
+  k2oh-setup helix-update /mnt/UDISK/helixscreen-k2-v1.0.6-k2oh.12.tar.gz
   ```
 
   `helix-update` rifiuta durante una stampa o quando l'host non risponde. Salva HelixScreen (impostazioni comprese) e i suoi script di avvio in `/mnt/UDISK/.k2openhost/helix-backup/<data>`, esegue l'installatore della release, poi rimette l'attesa sul Moonraker dell'host e spegne il server della telecamera.

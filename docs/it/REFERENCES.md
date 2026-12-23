@@ -31,7 +31,8 @@ K2-OpenHost è un progetto di integrazione e validazione hardware. Mantiene volu
 - **Klippain / ShakeTune** e contributor — tooling per misure/analisi risonanza; un test reale OpenHost è stato completato con successo con questo stack;
 - **mainsail-crew/mainsail** e contributor — UI web usata durante lo sviluppo OpenHost;
 - **Moonraker / Arksine** e contributor — API/update-manager tra Kalico e Mainsail;
-- **prestonbrown/helixscreen** — HelixScreen, candidato per la UI sul T113.
+- **prestonbrown/helixscreen** — HelixScreen, l'interfaccia touch sullo schermo della stampante; K2-OpenHost ne usa un fork proprio.
+- **pedrolamas/klipper-virtual-pins** — l'interruttore di Mainsail per la calibrazione axis twist, installato senza modifiche.
 
 ## Repository K2-OpenHost
 
@@ -41,7 +42,12 @@ K2-OpenHost è un progetto di integrazione e validazione hardware. Mantiene volu
 - `MzTechnology97/kalico-k2pro` — fork Kalico con runtime K2 Pro ed extra validati;
 - `MzTechnology97/cartographer3d-plugin-k2openhost` — vecchio fork Cartographer, archiviato il 4 ottobre 2026 a favore del plugin ufficiale;
 - `MzTechnology97/k2-improvements` — fork di riferimento nella linea upstream k2-improvements;
-- `MzTechnology97/mainsail-k2openhost` — fork Mainsail riservato ai lavori UI OpenHost mantenendo l'attribuzione upstream.
+- `MzTechnology97/mainsail-k2openhost` — fork di Mainsail con i pannelli della CFS e dei motori, mantenendo l'attribuzione upstream.
+- `MzTechnology97/helixscreen` — fork di HelixScreen per lo schermo della K2.
+- `MzTechnology97/k2-openhost-installer-helper` — installa e mantiene l'host e il lato T113.
+- `MzTechnology97/ha-k2-openhost` — integrazione e scheda della CFS per Home Assistant.
+- `MzTechnology97/k2-motor-tuning` — regolazione dei motori X/Y closed-loop.
+- `MzTechnology97/k2-cfs-rfid-tools` — firmware sperimentale della CFS e strumenti RFID.
 - `MzTechnology97/k2-openhost-firmware-tools` — strumenti in sola lettura per inventario, confronto e probing live dei firmware periferici K2 da OpenHost.
 
 ## Regola di attribuzione risultati
