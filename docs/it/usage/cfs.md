@@ -21,6 +21,8 @@ I tool dello slicer mantengono i nomi `T0`, `T1`…: un tool è **logico**, abbi
 | Solo ritirare, a freddo | — | `BOX_UNLOAD MANUAL=1` |
 | Tagliare | — | `BOX_CUT` (richiede `cut_pos_x`, vedi `CALIBRATE_CUT_POS`) |
 
+Dopo uno scaricamento con l'ugello caldo, e due volte durante ogni caricamento, l'ugello viene pulito al cestino: vedi [Pulizia dell'ugello](nozzle-cleaning.md).
+
 Durante un caricamento o scaricamento il percorso del filamento mostra ogni passo: `Feeding to buffer`, `Feeding to printhead`, `Seating in the extruder`, `Retracting to CFS`… I caricamenti manuali sono disattivati durante la stampa.
 
 !!! tip "Rilettura RFID su uno slot caricato"

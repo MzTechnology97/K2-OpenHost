@@ -79,14 +79,14 @@ Sulla K2 Pro originale gira tutto sulla T113: Klipper, Moonraker, l'interfaccia 
 | Hardware aggiuntivo | Limitato dalla T113 | Telecamere, Cartographer3D e altro sulle porte USB dell'host |
 | Come tornare indietro | | Firmware originale intatto nello slot A, un comando per riavviarlo |
 
-MCU principale, MCU dell'ugello, motori a circuito chiuso, PRTouch, CFS e schermo originale tengono il firmware di Creality. Non si salda niente.
+MCU principale, MCU dell'ugello, motori a circuito chiuso, PRTouch, CFS e schermo originale tengono il firmware di Creality (il firmware di Kalico per la MCU principale e dell'ugello è un'[opzione sperimentale](KALICO_MCU.md)). Non si salda niente.
 
 ## Funzioni
 
-- **Stampante:** [Kalico](https://github.com/MzTechnology97/kalico-k2pro) con tutte le estensioni della K2 Pro: motori X/Y a circuito chiuso, tastatura PRTouch, camera riscaldata, input shaper, mesh e spurgo adattivi, ripresa dopo un'interruzione di corrente, suoni originali del cicalino. [Cartographer3D](CARTOGRAPHER.md) via USB diretto. Aggiornamento del firmware di MCU, motori e CFS con gli strumenti di Creality.
+- **Stampante:** [Kalico](https://github.com/MzTechnology97/kalico-k2pro) con tutte le estensioni della K2 Pro: motori X/Y a circuito chiuso con un'API dei parametri, tastatura PRTouch (o la [cella di carico](KALICO_MCU.md) di Kalico con il firmware MCU Kalico sperimentale), camera riscaldata, input shaper, mesh e spurgo adattivi, ripresa dopo un'interruzione di corrente, suoni originali del cicalino. [Cartographer3D](CARTOGRAPHER.md) via USB diretto. Aggiornamento del firmware di MCU, motori e CFS con gli strumenti di Creality.
 - **CFS:** fino a quattro unità più la bobina esterna; tag Creality, Bambu Lab e altri MIFARE, mai scritti; una libreria filamenti con temperature, pressure advance, flusso massimo e preset di OrcaSlicer; filamento residuo per bobina; mappatura automatica utensile → slot; cambio alla bobina identica successiva quando finisce; avvisi di intasamento, filamento scarso e umidità; notifiche su Mobileraker e Telegram.
 - **Interfacce:** [Mainsail](usage/mainsail.md) con un pannello della CFS e uno dei motori; [HelixScreen](usage/helixscreen.md) sullo schermo della stampante con un'interfaccia K2-OpenHost; sincronizzazione dei filamenti con [OrcaSlicer](ORCASLICER.md) e il suo [plugin](usage/orca-plugin.md); [Home Assistant](usage/home-assistant.md); Mobileraker, OctoEverywhere, Spoolman, Crowsnest.
-- **Strumenti:** lo [script helper](helper/index.md) per installare, aggiornare, controllare, fare backup e flashare; un manifest delle release che fissa le versioni provate; un controllo automatico dopo ogni avvio; la ventola del CM5 gestita da Klipper.
+- **Strumenti:** lo [script helper](helper/index.md) per installare, aggiornare, controllare, fare backup e flashare; un manifest delle release che fissa le versioni provate; un controllo automatico dopo ogni avvio; la ventola del CM5 gestita da Klipper; la [taratura dei motori](MOTOR_TUNING.md) con l'accelerometro dell'ugello.
 
 ## Il progetto in sintesi
 
@@ -127,6 +127,7 @@ flowchart LR
 | [helixscreen](https://github.com/MzTechnology97/helixscreen) | Fork di HelixScreen per lo schermo della stampante (ramo `k2-openhost`) |
 | [ha-k2-openhost](https://github.com/MzTechnology97/ha-k2-openhost) | Integrazione Home Assistant e scheda della CFS |
 | [k2-cfs-rfid-tools](https://github.com/MzTechnology97/k2-cfs-rfid-tools) | Immagini, sorgenti e test del firmware CFS sperimentale |
+| [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning) | Plugin e pagina web per la taratura dei motori X/Y (sviluppo iniziale) |
 | [k2-openhost-firmware-tools](https://github.com/MzTechnology97/k2-openhost-firmware-tools) | Inventario del firmware in sola lettura e note sui protocolli |
 
 ## Stato

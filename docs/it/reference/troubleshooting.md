@@ -34,6 +34,11 @@ Trova il tuo sintomo, controlla la causa, applica la soluzione. Parti da `./help
 | "Calibrazione sospetta" all'avvio | `MOTOR_CALIBRATE AXIS=XY` (testina al centro, piatto in basso). `MOTOR_ACCEPT_CALIBRATION` solo se sai che è buona |
 | Blocco / sovracorrente durante la stampa | `MOTOR_EVENTS VERBOSE=1`; controlla cinghie, guide e ostacoli; lubrifica (`LUBRICATE_RAILS`) |
 | Primo layer troppo alto/basso | Z offset in `_START_PRINT_VARS` (`variable_offset_DEFAULT` o per materiale), nozzle pulito per PRTouch (`variable_prtouch_scrub`) |
+| Primo layer spostato dopo il flash del firmware MCU Kalico | La sonda nativa trova il contatto reale: imposta `[load_cell_probe] z_offset` (0.040 sulla stampante di riferimento), vedi [Firmware MCU Kalico](../KALICO_MCU.md#lo-z-offset-si-sposta) |
+| Klipper non parte dopo un flash delle MCU | `printer.cfg` deve includere `macros/native_mcu.cfg` con il firmware MCU Kalico e `macros/prtouch.cfg` con quello Creality, mai l'altro |
+| `Communication timeout during homing` (firmware MCU Kalico) | Alza `multi_mcu_trsync_timeout` in `[danger_options]` |
+| L'homing di X fallisce ("No trigger on x") dopo una modifica di taratura dei motori | `spd_kp` troppo alto per il rilevamento dello stallo: `MOTOR_PARAM_RESTORE`, oppure i guadagni morbidi per l'homing, vedi [Taratura dei motori](../MOTOR_TUNING.md) |
+| `START_PRINT` bloccato su "[cartographer] Starting stream" | Kalico vecchio senza #113 dopo una riconnessione del Cartographer: aggiorna Kalico, `FIRMWARE_RESTART` |
 | La taglierina non taglia | `CALIBRATE_CUT_POS` dopo aver cambiato la taglierina o la testina |
 
 ## CFS
@@ -49,6 +54,9 @@ Trova il tuo sintomo, controlla la causa, applica la soluzione. Parti da `./help
 | Tag di terze parti mai decodificato | Non è MIFARE Classic 1K, o è in cache come sconosciuto | `_BOX_RFID_FALLBACK_CACHE`, `CLEAR=1 UID=<hex>`, poi `_BOX_RFID_READ_SLOT SLOT=<n>` |
 | "Another CFS RFID read is in progress" | Due letture insieme | Attendi circa 45 s e riprova |
 | La percentuale del residuo sembra sbagliata | Lunghezza nominale sbagliata, bobina usata segnata come nuova | Imposta la lunghezza nominale del profilo oppure `_BOX_RFID_SPOOL_NEW SLOT=<n> TOTAL_M=<m> REMAINING=<%>` |
+| Stampa in pausa, "CFS box N disconnected" | La box ha smesso di rispondere (alimentazione, cavo) | Controlla alimentazione e cavo; si ricollega da sola entro circa 15 s ("back online"), poi `RESUME` |
+| "Hub lane conflict", stampa in pausa o caricamento rifiutato | Filamento in più di una corsia dell'hub | Togli il filamento che non dovrebbe esserci; il conflitto sparisce, poi `RESUME` |
+| Avviso di un pezzo spezzato | Un pezzo di filamento rimasto tra slot e hub | Toglilo a mano |
 | Avviso di umidità all'avvio | Umidità del CFS oltre il limite del materiale | Asciuga la bobina o cambia `humidity_limits` |
 
 ## Firmware CFS sperimentale

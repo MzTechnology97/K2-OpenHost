@@ -65,3 +65,7 @@
 | # | Voce | Cosa fa |
 | --- | --- | --- |
 | 40 | Firmware CFS sperimentale | Elenca le immagini CFS approvate dal manifest presenti in `firmware/custom-cfs/`, verifica lo SHA-256 e l'hardware/applicazione di destinazione, mostra i rischi e flasha solo dopo che digiti `FLASH EXPERIMENTAL CFS`. Vedi [Flash e rollback](../cfs-firmware/flash.md). |
+| 41 | Compila il firmware MCU Kalico | Compila Kalico per la scheda main e quella dell'ugello su questo host, dai file stock della stampante. Non flasha nulla. Vedi [Firmware MCU Kalico](../KALICO_MCU.md). |
+| 42 | Flasha il firmware MCU Kalico | Flasha l'ultima build o l'ultimo download tramite `k2oh-mcu-fw`, dopo che digiti `FLASH KALICO MCU`. |
+| 43 | Ripristina il firmware MCU stock | Riflasha i file Creality della scheda main e dell'ugello. |
+| 44 | Scarica il firmware MCU Kalico | Scarica le immagini pubblicate (`mcu-fw-2026.12.19` di default) e ne controlla lo SHA-256. Poi flasha con il 42. |

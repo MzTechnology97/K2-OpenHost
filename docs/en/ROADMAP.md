@@ -1,6 +1,6 @@
 # K2-OpenHost roadmap
 
-Updated: 2026-10-31.
+Updated: 2026-12-23.
 
 ## Done
 
@@ -12,6 +12,11 @@ Updated: 2026-10-31.
 - HelixScreen on the printer screen through the K2-OpenHost fork, with its own interface for the CFS and the print.
 - The helper script, the release manifest and the docs site.
 - Daily production use on the reference printer since 2026-10-21.
+- December 2026 sync with KalicoCrew's Kalico: load cell probing, `z_thermal_adjust` calibration, the G-code and probing rework, Kalico's mesh-based axis twist compensation (kept as a short line at every print start).
+- Kalico's own firmware for the main and nozzle MCUs, as an experimental option with a published image and a way back to Creality's.
+- The motor parameter API for the closed-loop X/Y motors and the [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning) plugin.
+- Load-cell pressure advance measurement and adaptive pressure advance (experimental).
+- Nozzle cleaning for the H2D wiper wastebin mod.
 
 ## Next
 
@@ -20,10 +25,12 @@ Updated: 2026-10-31.
 - **CFS firmware**: R4 through a complete spool runout, then decide whether it replaces R3 as the reference.
 - **A new slot B image and a full release**, so a fresh install gets the HelixScreen fork, `k2oh-setup helix-update` and the current programs without extra steps.
 - **A second printer**: a complete install on a fresh host, following only the docs.
+- **Kalico MCU firmware**: native `z_align` and a restore to Creality's files on hardware, before it stops being experimental.
+- **k2-motor-tuning**: the one-click run and the limit search on hardware.
 
 ## Not planned
 
-- Reflashing Creality's Main or Nozzle MCU without a real need.
+- Making the Kalico MCU firmware the default: Creality's firmware stays the supported baseline.
 - Replacing working K2 electronics.
 - Publishing private CFS identifiers or RFID data.
 - Assuming the K2 Plus behaves like the K2 Pro.

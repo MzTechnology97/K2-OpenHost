@@ -28,6 +28,7 @@ L'helper installa il **profilo K2 Pro** di kalico-k2pro (`config/k2/`) in `~/pri
     ├── motor_control.cfg       motori closed-loop X/Y/E
     ├── k2_t113.cfg             T113: cicalino, alimentazione MCU, telemetria
     ├── prtouch.cfg             sonda PRTouch (oppure cartographer.cfg)
+    ├── native_mcu.cfg          al posto di prtouch.cfg con il firmware MCU Kalico (sperimentale)
     ├── host_fan.cfg            ventola della CPU della CM5 (menu 36 dell'helper)
     ├── openhost_controls.cfg   interruttori di Mainsail (opzionale)
     └── overrides.cfg           le TUE impostazioni, incluso per ultimo
@@ -72,6 +73,8 @@ I nomi `/dev/k2-*` vengono da una regola udev installata dall'helper (menu 19) e
 | `rfid_fallback_budget` / `_manual_budget` | 1 / 3 | Riletture del CFS per i tag di terze parti |
 | `publish_lane_data` | True | Pubblica gli slot per il Sync di OrcaSlicer |
 | `wastebin_pos_x/y`, `clean_pad_*`, `cut_pos_*` | valori K2 Pro | Posizioni di servizio; `cut_pos_x` arriva da `CALIBRATE_CUT_POS` |
+| `clean_pad_passes` | 2 | Passate sul pad per ogni pulizia |
+| `clean_scraper_*`, `clean_wiper_center_x`, `clean_pad_park` | valori della mod wiper H2D | Passate sul wiper e parcheggio sul pad; vedi [Pulizia dell'ugello](../usage/nozzle-cleaning.md#configurazione) |
 
 ### `[box_print_mapping]`
 
@@ -114,6 +117,18 @@ variable_adaptive_axis_twist_comp: 0     # valore predefinito di START_PRINT_ATC
 variable_prtouch_scrub: 0                # strofina il nozzle sulla linguetta del piatto prima di PRTouch
 ```
 
+## Firmware MCU Kalico (`macros/native_mcu.cfg`)
+
+Solo con il [firmware MCU Kalico](../KALICO_MCU.md) sperimentale, incluso **al posto di** `macros/prtouch.cfg`. Contiene `[load_cell_probe]` (la cella di carico dell'ugello; il suo `z_offset` va nel blocco `SAVE_CONFIG`, 0.040 sulla stampante di riferimento), le stesse impostazioni dei comandi `[prtouch]` sopra di essa, `[lis2dw] firmware: kalico`, `[bed_mesh]`, `[z_align]` in mm reali e `[pa_tester]` commentato.
+
+## Motori a circuito chiuso (`macros/motor_control.cfg`)
+
+`[motor_control]` scrive i suoi override `<asse>_<chiave del parametro>: <valore>` nei motori a ogni avvio. I valori tarati vanno qui: vedi [Taratura dei motori](../MOTOR_TUNING.md). Gli opzionali `x_homing_spd_kp` / `y_homing_spd_kp` danno un guadagno dell'anello di velocità più morbido durante l'homing di X/Y; ognuno richiede l'override di avvio dello stesso parametro.
+
+## Compensazione della torsione dell'asse (`printer.cfg`)
+
+`[axis_twist_compensation]` tiene una mappa di torsione per sonda (la compensazione basata su mesh di Kalico, kalico-k2pro #120). `START_PRINT` misura una linea per il Cartographer a ogni stampa quando l'interruttore è acceso; `SAVE_CONFIG` salva la mappa. I valori di linea salvati da un Kalico più vecchio passano al Cartographer al primo avvio. Per la mappa completa di upstream (`AXIS_TWIST_COMPENSATION_CALIBRATE`) aggiungi `mesh_min`, `mesh_max` e `probe_count` alla sezione.
+
 ## Dilatazione termica del PRTouch (`macros/prtouch.cfg`)
 
 Il PRTouch tocca il piatto a 140 °C, così il nozzle non cola, ma alla temperatura di stampa il nozzle è più lungo. `PRTOUCH_HOME PRINT_TEMP=<C>`, chiamato da `START_PRINT`, abbassa lo zero di Z di `thermal_expansion × (temperatura di stampa − temperatura del tocco)`.
@@ -123,7 +138,7 @@ Il PRTouch tocca il piatto a 140 °C, così il nozzle non cola, ma alla temperat
 thermal_expansion: 0.00083  # mm/°C
 ```
 
-Il valore del profilo è un default. La K2 Pro di riferimento ha misurato 0,00077 mm/°C il 18/12/2026: a 245 °C sono 0,006 mm in meno. Per misurare il tuo nozzle:
+Con il firmware MCU Kalico lo stesso `[prtouch] thermal_expansion` è in `macros/native_mcu.cfg`. Il valore del profilo è un default. La K2 Pro di riferimento ha misurato 0,00077 mm/°C il 18/12/2026: a 245 °C sono 0,006 mm in meno. Per misurare il tuo nozzle:
 
 1. Scarica il filamento (`BOX_UNLOAD`). Con la plastica dentro, il nozzle cola sopra i 210 °C circa e i tocchi si disperdono.
 2. Aggiungi una sezione temporanea e riavvia Klipper:

@@ -1,6 +1,6 @@
 # Cartographer3D on K2-OpenHost
 
-Updated: **2026-10-26**. [Italiano](../it/CARTOGRAPHER.md)
+Updated: **2026-12-23**. [Italiano](../it/CARTOGRAPHER.md)
 
 K2-OpenHost uses the **official** [Cartographer3D plugin](https://github.com/Cartographer3D/cartographer3d-plugin), the same one Jacob10383's K2 firmware uses. The official plugin supports Kalico and the K2 directly: Kalico environment detection and adapters, non-critical MCU reconnection, the latest Kalico homing API and `register_as_probe`.
 
@@ -84,7 +84,9 @@ On 2026-12-18 the reference printer moved to plugin 1.11.0, which supports the c
 3. `PRTOUCH_SCAN_CALIBRATE`: PRTouch sets the nozzle zero at the bed centre, then Cartographer records the scan model (`default`) while moving down to 0.1 mm.
 4. `CARTOGRAPHER_SCAN_ACCURACY` (optional).
 5. `BED_MESH_CALIBRATE PROFILE=carto`: a full scan mesh.
-6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, then `SAVE_CONFIG`.
+6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, then `SAVE_CONFIG`. Since kalico-k2pro #120 it measures one line with Kalico's two-pass method and stores it as the Cartographer's twist map; `START_PRINT` repeats it over the print area when the axis twist switch is on.
+
+With the experimental [Kalico MCU firmware](KALICO_MCU.md) the nozzle probe is Kalico's `[load_cell_probe]` instead of the stock PRTouch; mixed mode, the scan model and the twist line work the same (checked on 2026-12-19: the Cartographer scan needed no recalibration, the X twist matched the stock one within 4 µm).
 
 Do not run `CARTOGRAPHER_TOUCH_CALIBRATE` or `CARTOGRAPHER_TOUCH_HOME` in mixed mode: PRTouch does the touching. Remove scan or touch models from another plugin version with `CARTOGRAPHER_SCAN_MODEL REMOVE=<name>` / `CARTOGRAPHER_TOUCH_MODEL REMOVE=<name>` and `SAVE_CONFIG`, not by editing the saved block.
 
@@ -98,6 +100,10 @@ Results on the reference printer (bed 60 °C, probe about 52 °C):
 | 40x40 scan mesh | 63 s; against the previous PRTouch 9x9 mesh: mean offset -0.007 mm, shape rms 0.03 mm |
 | Axis twist (X) | corrections within ±0.007 mm |
 | `START_PRINT` (PLA) | adaptive scan mesh in 11.5 s, then PRTouch Z home within 0.003 mm; good first layer |
+
+### USB reconnects
+
+The Cartographer is a non-critical MCU: Kalico reconnects it when its USB link drops. On 2026-12-01 a reconnect that hit an EOF left Kalico waiting forever for an answer on the dead link, and the next `START_PRINT` hung at "Starting stream". Since kalico-k2pro #113 (deployed 2026-12-04) waits on a dead serial link fail at once, so the reconnect is retried. Accelerometer captures are also refused while a non-critical MCU reconnects (#111), instead of shutting Klipper down.
 
 ## Cartographer as the only probe (not validated yet)
 

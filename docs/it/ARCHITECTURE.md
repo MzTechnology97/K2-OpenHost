@@ -136,6 +136,6 @@ Il progetto procede per livelli:
 6. solo dopo validazione, funzioni CFS mutanti strettamente controllate;
 7. deployment persistente e stampa non supervisionata solo dopo validazione completa del print path.
 
-Non è stato necessario riflashare Main MCU o Nozzle MCU per i test OpenHost validati.
+Non è stato necessario riflashare Main MCU o Nozzle MCU per i test OpenHost validati. Il firmware MCU di Kalico per queste due schede è un extra facoltativo e sperimentale: [Firmware MCU Kalico](KALICO_MCU.md).
 
 L'uso di OpenHost invalida la garanzia del produttore e comporta rischi di danni irreparabili, brick del firmware e incendio; è pensato solo per utenti esperti. Anche le fotocamere e la porta USB esterna cambiano ruolo. Vedi [Esclusione di responsabilità e limiti hardware](DISCLAIMER.md).

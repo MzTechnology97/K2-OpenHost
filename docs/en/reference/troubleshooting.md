@@ -34,6 +34,11 @@ Find your symptom, check the cause, apply the fix. Start with `./helper.sh docto
 | "Suspicious calibration" at startup | `MOTOR_CALIBRATE AXIS=XY` (printhead in the middle, bed at the bottom). `MOTOR_ACCEPT_CALIBRATION` only if you know it is good |
 | Stall / overcurrent during a print | `MOTOR_EVENTS VERBOSE=1`; check belts, rails and obstructions; lubricate (`LUBRICATE_RAILS`) |
 | First layer too high/low | Z offset in `_START_PRINT_VARS` (`variable_offset_DEFAULT` or per material), PRTouch clean nozzle (`variable_prtouch_scrub`) |
+| First layer moved after flashing the Kalico MCU firmware | The native probe finds the real contact: set `[load_cell_probe] z_offset` (0.040 on the reference printer), see [Kalico MCU firmware](../KALICO_MCU.md#the-z-offset-moves) |
+| Klipper does not start after an MCU flash | `printer.cfg` must include `macros/native_mcu.cfg` with the Kalico MCU firmware and `macros/prtouch.cfg` with Creality's, never the other one |
+| `Communication timeout during homing` (Kalico MCU firmware) | Raise `multi_mcu_trsync_timeout` in `[danger_options]` |
+| X homing fails ("No trigger on x") after a motor tuning change | `spd_kp` too high for the stall detection: `MOTOR_PARAM_RESTORE`, or soft homing gains, see [Motor tuning](../MOTOR_TUNING.md) |
+| `START_PRINT` hangs at "[cartographer] Starting stream" | Old Kalico without #113 after a Cartographer reconnect: update Kalico, `FIRMWARE_RESTART` |
 | Cutter misses | `CALIBRATE_CUT_POS` after changing the cutter or the toolhead |
 
 ## CFS
@@ -49,6 +54,9 @@ Find your symptom, check the cause, apply the fix. Start with `./helper.sh docto
 | Third-party tag never decoded | Not MIFARE Classic 1K, or cached as unknown | `_BOX_RFID_FALLBACK_CACHE`, `CLEAR=1 UID=<hex>`, then `_BOX_RFID_READ_SLOT SLOT=<n>` |
 | "Another CFS RFID read is in progress" | Two reads at once | Wait about 45 s and retry |
 | Remaining percentage looks wrong | Wrong nominal length, used spool marked new | Set the profile's Nominal length or `_BOX_RFID_SPOOL_NEW SLOT=<n> TOTAL_M=<m> REMAINING=<%>` |
+| Print paused, "CFS box N disconnected" | The box stopped answering (power, cable) | Check power and cable; it reconnects by itself within about 15 s ("back online"), then `RESUME` |
+| "Hub lane conflict", print paused or load refused | Filament at more than one hub lane | Pull out the filament that should not be there; the conflict clears, then `RESUME` |
+| Warning about a snapped piece | A piece of filament left between slot and hub | Pull it out by hand |
 | Humidity warning at start | CFS humidity above the material limit | Dry the spool or change `humidity_limits` |
 
 ## Experimental CFS firmware

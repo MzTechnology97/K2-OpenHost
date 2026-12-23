@@ -28,6 +28,7 @@ The helper installs the **K2 Pro profile** from kalico-k2pro (`config/k2/`) into
     ├── motor_control.cfg       closed-loop X/Y/E motors
     ├── k2_t113.cfg             T113: buzzer, MCU power, telemetry
     ├── prtouch.cfg             PRTouch probe (or cartographer.cfg)
+    ├── native_mcu.cfg          instead of prtouch.cfg with the Kalico MCU firmware (experimental)
     ├── host_fan.cfg            CM5 CPU fan (helper menu 36)
     ├── openhost_controls.cfg   Mainsail switches (optional)
     └── overrides.cfg           YOUR settings, included last
@@ -72,6 +73,8 @@ The `/dev/k2-*` names come from a udev rule installed by the helper (menu 19) an
 | `rfid_fallback_budget` / `_manual_budget` | 1 / 3 | CFS rereads for third-party tags |
 | `publish_lane_data` | True | Publish slots for OrcaSlicer Sync |
 | `wastebin_pos_x/y`, `clean_pad_*`, `cut_pos_*` | K2 Pro values | Service positions; `cut_pos_x` comes from `CALIBRATE_CUT_POS` |
+| `clean_pad_passes` | 2 | Pad scrub passes per clean |
+| `clean_scraper_*`, `clean_wiper_center_x`, `clean_pad_park` | H2D wiper mod values | Wiper strokes and park on the pad; see [Nozzle cleaning](../usage/nozzle-cleaning.md#configuration) |
 
 ### `[box_print_mapping]`
 
@@ -114,6 +117,18 @@ variable_adaptive_axis_twist_comp: 0     # default of START_PRINT_ATC
 variable_prtouch_scrub: 0                # scrub the nozzle on the bed tab before PRTouch
 ```
 
+## Kalico MCU firmware (`macros/native_mcu.cfg`)
+
+Only with the experimental [Kalico MCU firmware](../KALICO_MCU.md), included **instead of** `macros/prtouch.cfg`. It holds `[load_cell_probe]` (the nozzle load cell; its `z_offset` goes in the `SAVE_CONFIG` block, 0.040 on the reference printer), the same `[prtouch]` command settings on top of it, `[lis2dw] firmware: kalico`, `[bed_mesh]`, `[z_align]` in real mm and the commented-out `[pa_tester]`.
+
+## Closed-loop motors (`macros/motor_control.cfg`)
+
+`[motor_control]` writes its `<axis>_<parameter key>: <value>` overrides to the motors at every start. Tuned values go here: see [Motor tuning](../MOTOR_TUNING.md). Optional `x_homing_spd_kp` / `y_homing_spd_kp` give a softer speed-loop gain during X/Y homing; each needs the start-up override of the same parameter.
+
+## Axis twist compensation (`printer.cfg`)
+
+`[axis_twist_compensation]` keeps one twist map per probe (Kalico's mesh-based compensation, kalico-k2pro #120). `START_PRINT` measures a line for the Cartographer at every print when the switch is on; `SAVE_CONFIG` stores the map. Line values saved by an older Kalico are moved to the Cartographer at the first start. For upstream's full map (`AXIS_TWIST_COMPENSATION_CALIBRATE`), add `mesh_min`, `mesh_max` and `probe_count` to the section.
+
 ## PRTouch thermal expansion (`macros/prtouch.cfg`)
 
 PRTouch touches the bed at 140 °C so the nozzle does not ooze, but at print temperature the nozzle is longer. `PRTOUCH_HOME PRINT_TEMP=<C>`, called by `START_PRINT`, lowers the Z zero by `thermal_expansion × (print temperature − touch temperature)`.
@@ -123,7 +138,7 @@ PRTouch touches the bed at 140 °C so the nozzle does not ooze, but at print tem
 thermal_expansion: 0.00083  # mm/°C
 ```
 
-The profile value is a default. The reference K2 Pro measured 0.00077 mm/°C on 2026-12-18: at 245 °C that is 0.006 mm less. To measure your own nozzle:
+With the Kalico MCU firmware the same `[prtouch] thermal_expansion` is in `macros/native_mcu.cfg`. The profile value is a default. The reference K2 Pro measured 0.00077 mm/°C on 2026-12-18: at 245 °C that is 0.006 mm less. To measure your own nozzle:
 
 1. Unload the filament (`BOX_UNLOAD`). With plastic inside, the nozzle oozes above about 210 °C and the touches scatter.
 2. Add a temporary section and restart Klipper:

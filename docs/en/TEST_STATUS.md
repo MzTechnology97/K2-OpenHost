@@ -1,6 +1,6 @@
 # Test status
 
-Last updated: 2026-10-31.
+Last updated: 2026-12-23.
 
 The reference K2 Pro (CM5 host, one CFS) prints every day on K2-OpenHost. This page lists what has been verified on that printer and what is still open. Only the modified CFS firmware and the OrcaSlicer plugin are still experimental. The procedures for the open tests are in the [hardware test plan](HARDWARE_TEST_PLAN.md).
 
@@ -23,6 +23,11 @@ The reference K2 Pro (CM5 host, one CFS) prints every day on K2-OpenHost. This p
 | Long prints | 18 h 44 min (2026-10-05), two of 30 h 12 min (2026-10-15 and 10-17), and daily prints since | 2026-10-05 |
 | Cartographer | Mixed mode: PRTouch homes Z, the Cartographer scans the mesh over direct USB. Details in [Cartographer3D](CARTOGRAPHER.md) | 2026-10-26 |
 | PRTouch thermal expansion | Nozzle elongation measured with `Z_THERMAL_ADJUST_CALIBRATE` and PRTouch: 0.00077 mm/°C (see [Configuration](reference/configuration.md)) | 2026-12-18 |
+| Kalico MCU firmware (experimental) | Main and nozzle boards on Kalico's own firmware: motor start-up, homing, native load cell probe (`PRTOUCH_HOME` spread 0.5-2 µm), CFS, Cartographer mesh, `SHAPER_CALIBRATE` without accelerometer drops, daily prints. See [Kalico MCU firmware](KALICO_MCU.md) | 2026-12-19 |
+| Axis twist (mesh-based) | `START_PRINT` line calibration through Kalico's per-probe twist maps; lines at Y=50, 150 and 250 within ±0.016 mm | 2026-12-21 |
+| Motor parameter API | Reads on X/Y/E, RAM writes on X/Y with backup and restore, telemetry, soft homing gains (20 of 20 `G28 X Y` at `spd_kp` 0.06). See [Motor tuning](MOTOR_TUNING.md) | 2026-12-20 |
+| Load-cell pressure advance | `TEST_PRESSURE_ADVANCE` per flow with PETG, repeatable within ±0.002; a print with the curve | 2026-12-22 |
+| Nozzle cleaning | Clean after an unload, two per load, 175 °C clean in `START_PRINT`; the H2D wiper mod with park on the pad (PETG at 245 °C, clean nozzle after each load/unload). See [Nozzle cleaning](usage/nozzle-cleaning.md) | 2026-12-23 |
 | T113 slot B | Boot without the Creality services, boards started by `k2oh-mcu`, MCU firmware update to Creality 1.1.7.0 from slot B | 2026-10-06 |
 | HelixScreen | The K2-OpenHost fork on the printer screen: CFS page and print view, colours after a reinsert, remaining filament, runout swap seen live, update check from the fork | 2026-10-29 |
 | Host fan and camera | CM5 fan driven by Klipper; Creality CAM at 25 fps on the CM5 | 2026-10-15 |
@@ -39,4 +44,7 @@ The reference K2 Pro (CM5 host, one CFS) prints every day on K2-OpenHost. This p
 - **CFS firmware**: R4 through a complete spool runout; CFG6 Bambu reads with the stock RFID timings.
 - **HelixScreen 1.0.6-k2oh.8** on the screen: the filament list from Kalico and saving a new filament, the touch card with the fixed configuration, the load and unload stage on the CFS page, the external spool card, excluding an object from the bed map, the recovery card, an in-app update and `k2oh-setup helix-restore` (T6).
 - **Mapping from Jacob10383's OrcaSlicer fork**: its fields match the Box status, not tried with a print.
-- **Nozzle load cell pressure advance** (kalico-k2pro #29): archived, the module is off.
+- **Kalico MCU firmware**: native `z_align` (off on the reference printer) and `mcu-kalico restore` back to Creality's files; the LIS2DW on hardware SPI (`spi_bus: spi1`).
+- **CFS protections** (kalico-k2pro #112): a CFS unplugged during a print (pause, `RESUME` after the reconnect) and a hub lane conflict; covered by tests, not seen live.
+- **Soft homing gains**: a homing that fails or aborts with the option on, and a full `START_PRINT` with it.
+- **k2-motor-tuning**: the one-click run (`MOTOR_TUNING_AUTO`) on hardware.

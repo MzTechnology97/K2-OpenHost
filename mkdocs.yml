@@ -97,6 +97,9 @@ plugins:
             Notifications: Notifiche
             Camera: Fotocamera
             Host and CPU fan: Host e ventola della CPU
+            Nozzle cleaning: Pulizia dell'ugello
+            Motor tuning: Taratura dei motori
+            Kalico MCU firmware (experimental): Firmware MCU Kalico (sperimentale)
             Versions: Versioni
             Flash and roll back: Flash e rollback
             Runtime parameters (CFG6): Parametri runtime (CFG6)
@@ -182,6 +185,7 @@ nav:
       - Mainsail: usage/mainsail.md
       - The CFS: usage/cfs.md
       - Printing: usage/printing.md
+      - Nozzle cleaning: usage/nozzle-cleaning.md
       - OrcaSlicer: ORCASLICER.md
       - OrcaSlicer plugin: usage/orca-plugin.md
       - HelixScreen (printer screen): usage/helixscreen.md
@@ -190,6 +194,8 @@ nav:
       - Camera: CAMERA.md
       - Cartographer3D: CARTOGRAPHER.md
       - Host and CPU fan: HOST.md
+      - Motor tuning: MOTOR_TUNING.md
+  - Kalico MCU firmware (experimental): KALICO_MCU.md
   - CFS firmware:
       - cfs-firmware/index.md
       - Versions: cfs-firmware/versions.md

@@ -29,12 +29,13 @@ Lascia vuoto *Change filament G-code*: i comandi `T<n>` dello slicer vanno al CF
 
 ## Cosa fa `START_PRINT`
 
-1. Scalda piatto e camera (`BED_TEMP`, `CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` attende un minimo), heat soak del piatto opzionale.
-2. Fa l'homing degli assi non ancora referenziati (`[z_align]` porta prima il piatto al finecorsa in basso).
-3. Pulisce il nozzle caldo sopra il cestino (temperatura di stampa − 10 °C), lo pulisce ancora a 175 °C mentre si raffredda, poi raffredda fino alla temperatura di tastatura (140 °C) con la ventola pezzo e pulisce un'ultima volta.
-4. Bed mesh adattiva e, se attiva, compensazione della torsione dell'asse.
-5. Homing Z con il tocco del nozzle (PRTouch) alla temperatura di stampa.
-6. Scalda il nozzle a `EXTRUDER_TEMP`.
+1. Riporta a un valore singolo una curva di pressure advance adattivo rimasta dalla stampa precedente.
+2. Scalda piatto e camera (`BED_TEMP`, `CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` attende un minimo), heat soak del piatto opzionale.
+3. Fa l'homing degli assi non ancora referenziati (`[z_align]` porta prima il piatto al finecorsa in basso).
+4. Pulisce il nozzle caldo sopra il cestino (temperatura di stampa − 10 °C), lo pulisce ancora a 175 °C mentre si raffredda, poi raffredda fino alla temperatura di tastatura (140 °C) con la ventola pezzo e pulisce un'ultima volta. Vedi [Pulizia dell'ugello](nozzle-cleaning.md).
+5. Se attiva, calibrazione della torsione dell'asse sull'area di stampa, poi la bed mesh adattiva.
+6. Homing Z con il tocco del nozzle (PRTouch, o la sonda a cella di carico con il [firmware MCU Kalico](../KALICO_MCU.md)) alla temperatura di stampa.
+7. Scalda il nozzle a `EXTRUDER_TEMP`.
 
 Impostazioni in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 
@@ -49,7 +50,9 @@ Impostazioni in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 | `variable_prtouch_scrub` | 0 | Strofina il nozzle sulla linguetta del piatto |
 | `variable_adaptive_axis_twist_comp` | 0 | Valore predefinito dell'interruttore axis twist (`START_PRINT_ATC`) |
 
-L'interruttore **Axis Twist Compensation** in Mainsail (o `START_PRINT_ATC ENABLE=0|1`) attiva o disattiva la calibrazione all'avvio della stampa; viene saltata quando la sonda è PRTouch.
+L'interruttore **Axis Twist Compensation** in Mainsail (o `START_PRINT_ATC ENABLE=0|1`) attiva o disattiva la calibrazione all'avvio della stampa. Viene saltata quando la sola sonda dell'ugello fa anche la mesh (senza Cartographer): allora non c'è torsione da compensare.
+
+La calibrazione misura una linea lungo X sull'area di stampa con il metodo a due passate di Kalico: prima tutti i punti del Cartographer, poi tutti i contatti dell'ugello (`home_samples` per punto). Il risultato è la mappa di torsione del Cartographer (kalico-k2pro #120, la compensazione della torsione basata su mesh di Kalico). Comandi: `PRTOUCH_AXIS_TWIST_COMPENSATION`, `AXIS_TWIST_COMPENSATION_LINE`, `AXIS_TWIST_COMPENSATION_CLEAR` nel [riferimento G-code](../GCODE_COMMANDS.md#6-calibrazioni). Sulla stampante di riferimento le linee a Y=50, 150 e 250 sono rimaste entro ±0,016 mm (21/12/2026).
 
 ## Avviare una stampa
 
@@ -68,6 +71,9 @@ La porta USB esterna della stampante non funziona in modalità OpenHost: invia i
 - **Fine filamento**: con il runout swap attivo, il box continua su una bobina identica; altrimenti la stampa va in pausa e suona il cicalino.
 - **Rilevamento intasamenti**: pausa se l'estrusore spinge mentre il CFS non ricarica.
 - **Collegamento RS-485 perso** (CFS e motori X/Y muti per 10 s): la stampa va in pausa (`link_lost_action: pause`).
+- **CFS offline**: tre letture di stato mancate di fila segnano una box come scollegata. Se alimenta la stampa, la stampa va in pausa; `RESUME` riprova appena la box risponde di nuovo. Una box spenta e riaccesa riprende da sola il suo indirizzo entro circa 15 s, mentre niente si muove.
+- **Conflitto di corsia nell'hub** (filamento in più di una corsia dell'hub): la stampa va in pausa con "pull out the filament that should not be there, then RESUME"; caricamenti e cambi vengono rifiutati finché il conflitto non sparisce.
+- **Pezzo spezzato**: l'hub vede filamento nella corsia dello slot caricato ma l'ingresso dell'hub e il sensore della testina no: un avviso per toglierlo a mano.
 - **Controllo del filamento in tempo reale**: ogni minuto, il filamento che serve ancora a ogni tool confrontato con quanto resta sulla sua bobina.
 
 ## Pausa, ripresa, annullamento
@@ -83,7 +89,7 @@ Se un'operazione CFS ha bloccato la stampa, il pannello CFS mostra un avviso di 
 
 ## Ripresa dopo un'interruzione di corrente
 
-Il profilo attiva `[power_loss_recovery]`, che salva dei checkpoint durante la stampa e ritrova Z sul finecorsa in basso (`[z_align]`).
+Il profilo attiva `[power_loss_recovery]`, che salva dei checkpoint durante la stampa e ritrova Z sul finecorsa in basso (`[z_align]`). Un checkpoint salvato durante uno Z-hop di spostamento viene accettato alla ripresa (salva la Z più alta).
 
 | Comando | Cosa fa |
 | --- | --- |
@@ -102,7 +108,18 @@ Il profilo attiva `[power_loss_recovery]`, che salva dei checkpoint durante la s
 | `MOTOR_CALIBRATE AXIS=XY` | Quando `MOTOR_STATUS` segnala una calibrazione dei motori, o dopo lavori meccanici su X/Y |
 | `BEDPID`, `NOZZLE_PID`, `NOZZLE_PID_HIGH` | Dopo aver cambiato un riscaldatore o un termistore |
 | `PRTOUCH_HOME` | Homing Z con più tocchi, più preciso di un singolo `G28 Z` |
+| `TEST_PRESSURE_ADVANCE`, `PA_CALIBRATE` | Pressure advance misurato con la cella di carico dell'ugello, per flusso (sperimentale, serve il [firmware MCU Kalico](../KALICO_MCU.md) e `[pa_tester]`; vedi sotto) |
+| `SHAPER_CALIBRATE` | Dopo lavori meccanici o un cambio di taratura dei motori (vedi [Taratura dei motori](../MOTOR_TUNING.md)) |
 | `LUBRICATE_RAILS` | Distribuisce il lubrificante delle guide |
 | `TEST_SPEED`, `ACCELL_TEST_X/Y`, `WARMUP` | Test di passi persi e di stress del movimento |
+
+### Pressure advance adattivo (sperimentale) { #adaptive-pressure-advance-experimental }
+
+Da kalico-k2pro #119, portato dal `native-mcu-beta` di Jacob10383:
+
+- `SET_PRESSURE_ADVANCE ADVANCE=<k> FLOW_EXPONENT=<n> [MIN_FLOW=<flusso>] [MAX_FLOW=<flusso>]` fa seguire al pressure advance il flusso volumetrico: `k × flusso^-n`. Funziona con entrambi i firmware MCU. `FLOW_EXPONENT=0` torna a un valore singolo. Con una curva attiva, un semplice `SET_PRESSURE_ADVANCE ADVANCE=` dello slicer viene ignorato; il caricamento di uno slot CFS imposta comunque il valore singolo dello slot, e `START_PRINT` azzera la curva, quindi impostala dopo `START_PRINT`.
+- `TEST_PRESSURE_ADVANCE` (`[pa_tester]`, commentato in `macros/native_mcu.cfg`, serve `numpy`) estrude sul posto con l'ugello caldo sollevato dal piatto e riporta il pressure advance per ogni flusso, la curva interpolata come riga `SET_PRESSURE_ADVANCE` e un modello di PA adattivo per OrcaSlicer. Non applica nulla; `PA_CALIBRATE` applica il risultato. Indica il flusso massimo del filamento caricato (`HIGH_FLOW=`, `FLOWS=` o `MAX_FLOW=`).
+
+Sulla stampante di riferimento (PETG Sunlu Matte a 245 °C) `FLOWS=4,8,12,16,20` ha dato 0,051-0,058 a 4-8 mm³/s fino a 0,034-0,035 a 20 mm³/s, ripetibile entro ±0,002. Quattro cubi stampati con la curva e con il valore singolo 0,048 dello slicer non hanno mostrato differenze visibili. Il test per flusso è un buon modo per controllare un valore tarato a mano; la curva conta di più su pezzi in cui il flusso cambia molto dentro un layer.
 
 Tutti i comandi: [riferimento G-code](../GCODE_COMMANDS.md).

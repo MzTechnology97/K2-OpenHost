@@ -34,7 +34,7 @@ External Linux host (Raspberry Pi CM5)
   - direct USB: chamber camera, Cartographer3D (optional)
 ```
 
-- **No MCU is reflashed** for the transport: the original Creality MCU firmware stays in place and talks at 230400 baud through the bridges.
+- **No MCU is reflashed** for the transport: the original Creality MCU firmware stays in place and talks at 230400 baud through the bridges. Kalico's own firmware for the main and nozzle boards is an [experimental option](../KALICO_MCU.md).
 - **The T113 is not a computer any more**, only a screen and a bridge. Its service port switches to USB device mode, which is why the cameras and the external USB port stop working through it: the chamber camera is rewired to the host, the nozzle camera is not used (see [limits](../DISCLAIMER.md#hardware-limitations-in-openhost-mode)).
 - **Slot A is never written.** The K2-OpenHost system lives in the T113's spare slot B, built from Creality's own firmware. A power cycle during a trial boot returns to slot A, and you can go back at any time.
 

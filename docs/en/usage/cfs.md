@@ -21,6 +21,8 @@ Slicer tools keep their names `T0`, `T1`…: a tool is **logical**, mapped to a 
 | Pull back only, cold | — | `BOX_UNLOAD MANUAL=1` |
 | Cut | — | `BOX_CUT` (needs `cut_pos_x`, see `CALIBRATE_CUT_POS`) |
 
+After an unload with a hot nozzle, and twice during every load, the nozzle is cleaned at the wastebin: see [Nozzle cleaning](nozzle-cleaning.md).
+
 During a load or unload the filament path shows each step: `Feeding to buffer`, `Feeding to printhead`, `Seating in the extruder`, `Retracting to CFS`… Manual loads are disabled while printing.
 
 !!! tip "RFID reread on a loaded slot"
