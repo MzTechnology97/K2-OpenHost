@@ -30,7 +30,7 @@ Il firmware stock ha questi due valori fissi per le bobine Creality: anima Ø 96
 
 ```mermaid
 flowchart LR
-    CFG["box_spool_profiles.cfg<br/>bambu = 1, 260.8, 508.3"] -- "all'avvio di Klipper, stampante ferma" --> K["Kalico<br/>box_spool_profiles"]
+    CFG["box_spool_profiles.cfg<br/>bambu = 1, 284.7, 508.3"] -- "all'avvio di Klipper, stampante ferma" --> K["Kalico<br/>box_spool_profiles"]
     K -- "profili per produttore (RAM)" --> FW["Firmware CFS<br/>SGF1/RH1 R3"]
     T["Tag decodificato da Kalico<br/>(produttore + UID)"] --> K
     K -- "associa lo slot: UID + misura + profilo<br/>+ lunghezza nominale" --> FW
@@ -62,7 +62,7 @@ handoff_wait_ms: 3000
 handoff_lease_ms: 10000
 reconcile_interval: 5.0
 vendor_geometries:
-    bambu = 1, 260.8, 508.3
+    bambu = 1, 284.7, 508.3
 ```
 
 `vendor_geometries` ha una riga per produttore:
@@ -112,6 +112,15 @@ circonferenza_anima = π × diametro        cartone delle ricariche Bambu: 83 mm
 
 Non usare come anima la lettura di una bobina quasi vuota. Una bobina con ancora qualche strato misura parecchi millimetri più dell'anima, e allora ogni bobina usata risulterebbe più vuota del vero. Su Bambu, una bobina con il 12 % rimasto misurava 302,8 mm, mentre l'anima nuda è 260,8 mm.
 
+È un valore di partenza e verso la fine della bobina tende a dare un po' troppo. Dopo la prima bobina che finisce, correggilo con due numeri di `BOX_SPOOL_GEOMETRY_STATUS`: `raw_circumference_mm` della misura e `used_mm` alla fine del filamento, contato da quella misura.
+
+```text
+p = used_mm / total_mm
+anima_effettiva = sqrt((raw² − p × pieno²) / (1 − p))
+```
+
+Sulla stampante di riferimento una bobina Bambu misurata a 302,8 mm è finita dopo 19.655 mm su 327.000: l'anima effettiva è **284,7 mm**, il valore in uso. Non è più la misura del cartone; assorbe l'errore del modello.
+
 ### 3. Configura e riavvia
 
 1. Aggiungi la riga, per esempio `produttore = 2, <anima>, <pieno>`, con un `id` libero.
@@ -147,6 +156,6 @@ Nell'oggetto `box`, `rfid_remaining_source: cfs` indica che la percentuale viene
 
 | Produttore | Anima | Pieno | Origine |
 | --- | --- | --- | --- |
-| Bambu (ricarica su anima di cartone) | 260,8 mm | 508,3 mm | anima: calibro, Ø 83 mm; pieno: CFS, bobina PETG HF nuova (508,25 mm) |
+| Bambu (ricarica su anima di cartone) | 284,7 mm | 508,3 mm | anima: da una bobina finita (il cartone nudo è Ø 83 mm, 260,8 mm); pieno: CFS, bobina PETG HF nuova (508,25 mm) |
 
 Valori provvisori, da una sola macchina. Altre bobine della stessa marca, o altri tipi di anima (bobina riutilizzabile in plastica), possono richiedere una misura propria.

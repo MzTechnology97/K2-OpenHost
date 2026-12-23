@@ -30,7 +30,7 @@ Stock firmware has these two fixed for Creality spools: core Ø 96 mm and full �
 
 ```mermaid
 flowchart LR
-    CFG["box_spool_profiles.cfg<br/>bambu = 1, 260.8, 508.3"] -- "at Klipper start, printer idle" --> K["Kalico<br/>box_spool_profiles"]
+    CFG["box_spool_profiles.cfg<br/>bambu = 1, 284.7, 508.3"] -- "at Klipper start, printer idle" --> K["Kalico<br/>box_spool_profiles"]
     K -- "vendor profiles (RAM)" --> FW["CFS firmware<br/>SGF1/RH1 R3"]
     T["Tag decoded by Kalico<br/>(vendor + UID)"] --> K
     K -- "bind slot: UID + measure + profile<br/>+ nominal length" --> FW
@@ -62,7 +62,7 @@ handoff_wait_ms: 3000
 handoff_lease_ms: 10000
 reconcile_interval: 5.0
 vendor_geometries:
-    bambu = 1, 260.8, 508.3
+    bambu = 1, 284.7, 508.3
 ```
 
 `vendor_geometries` has one line per vendor:
@@ -112,6 +112,15 @@ core_circumference = π × diameter        Bambu refill cardboard: 83 mm → 260
 
 Do not use the reading of a nearly empty spool as the core. A spool that still has a few layers reads several millimetres above the core, and every partly used spool would then show too little. On Bambu, a spool with 12 % left measured 302.8 mm, while the bare core is 260.8 mm.
 
+This is a starting value and tends to read a little high at the end of the spool. After the first spool that runs out, correct it from two numbers of `BOX_SPOOL_GEOMETRY_STATUS`: `raw_circumference_mm` of the measure, and `used_mm` at the runout counted from that measure.
+
+```text
+p = used_mm / total_mm
+effective_core = sqrt((raw² − p × full²) / (1 − p))
+```
+
+On the reference printer a Bambu spool measured at 302.8 mm ran out after 19,655 mm of 327,000: the effective core is **284.7 mm**, the value in use. It is no longer the size of the cardboard; it absorbs the error of the model.
+
 ### 3. Configure and restart
 
 1. Add the line, for example `vendor = 2, <core>, <full>`, with a free `profile_id`.
@@ -147,6 +156,6 @@ In the `box` object, `rfid_remaining_source: cfs` shows that the percentage come
 
 | Vendor | Core | Full | Source |
 | --- | --- | --- | --- |
-| Bambu (refill on cardboard core) | 260.8 mm | 508.3 mm | core: caliper, Ø 83 mm; full: CFS, new PETG HF spool (508.25 mm) |
+| Bambu (refill on cardboard core) | 284.7 mm | 508.3 mm | core: from one runout (the bare cardboard is Ø 83 mm, 260.8 mm); full: CFS, new PETG HF spool (508.25 mm) |
 
 Provisional values from one machine. Other spools of the same brand, or other core types (reusable plastic spool), may need their own measure.
