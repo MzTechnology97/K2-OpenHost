@@ -22,7 +22,7 @@ Tests to run next to the printer. Each one says what to prepare, what to do, wha
 | T3 | Automatic runout swap | 40 min | passed 2026-10-06, 10-15, 10-16 |
 | T4 | Power-loss recovery | 60 min | open |
 | T5 | Cartographer | separate session | mixed mode passed 2026-10-26, sole probe open |
-| T6 | HelixScreen 1.0.6-k2oh.8 on the screen | 30 min | open |
+| T6 | HelixScreen 1.0.6-k2oh.12 on the screen | 30 min | open |
 
 ## T1: pause and slot change
 
@@ -73,7 +73,7 @@ The reference printer is on a UPS with `[power_loss_recovery]` and `z_align` tur
 
 Mixed mode (PRTouch for Z, Cartographer for the mesh) is verified. To use the Cartographer alone, follow [Cartographer3D](CARTOGRAPHER.md): `register_as_probe: True`, scan and touch calibration, then homing, mesh and a first layer.
 
-## T6: HelixScreen 1.0.6-k2oh.8
+## T6: HelixScreen 1.0.6-k2oh.12
 
 On the printer screen, with the printer idle.
 

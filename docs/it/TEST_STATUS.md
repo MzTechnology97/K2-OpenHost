@@ -43,7 +43,7 @@ La K2 Pro di riferimento (host CM5, una CFS) stampa ogni giorno con K2-OpenHost.
 - **Watchdog RS-485 durante una stampa**: finora è capitato solo a stampante ferma.
 - **Rilevamento della CFS con RS-485 assente all'avvio di Klipper** (kalico-k2pro #24): coperto dai test, non visto dal vivo.
 - **Firmware della CFS**: R4 fino all'esaurimento completo di una bobina; letture Bambu con CFG6 e tempi RFID originali.
-- **HelixScreen 1.0.6-k2oh.8** sullo schermo: elenco dei filamenti da Kalico e salvataggio di un filamento nuovo, scheda touch con la configurazione fissa, fase di carico e scarico nella pagina CFS, scheda della bobina esterna, esclusione di un oggetto dalla mappa del piatto, scheda di recupero, aggiornamento dall'app e `k2oh-setup helix-restore` (T6).
+- **HelixScreen 1.0.6-k2oh.12** sullo schermo: elenco dei filamenti da Kalico e salvataggio di un filamento nuovo, scheda touch con la configurazione fissa, fase di carico e scarico nella pagina CFS, scheda della bobina esterna, esclusione di un oggetto dalla mappa del piatto, scheda di recupero, aggiornamento dall'app e `k2oh-setup helix-restore` (T6).
 - **Installazione completa su una scheda nuova**: Raspberry Pi OS, installazione completa, slot B da un'immagine appena costruita, prima stampa. L'installazione completa da sola è controllata solo in container.
 - **Mappatura dal fork di OrcaSlicer di Jacob10383**: i suoi campi corrispondono allo stato della Box, non provato in stampa.
 - **Firmware MCU Kalico**: `z_align` nativo (spento sulla stampante di riferimento) e `mcu-kalico restore` verso i file Creality; il LIS2DW su SPI hardware (`spi_bus: spi1`).

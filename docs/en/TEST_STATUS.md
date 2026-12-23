@@ -43,7 +43,7 @@ The reference K2 Pro (CM5 host, one CFS) prints every day on K2-OpenHost. This p
 - **RS-485 watchdog during a print**: so far only the idle case has happened.
 - **CFS discovery when RS-485 is down at Klipper start** (kalico-k2pro #24): covered by tests, not seen live.
 - **CFS firmware**: R4 through a complete spool runout; CFG6 Bambu reads with the stock RFID timings.
-- **HelixScreen 1.0.6-k2oh.8** on the screen: the filament list from Kalico and saving a new filament, the touch card with the fixed configuration, the load and unload stage on the CFS page, the external spool card, excluding an object from the bed map, the recovery card, an in-app update and `k2oh-setup helix-restore` (T6).
+- **HelixScreen 1.0.6-k2oh.12** on the screen: the filament list from Kalico and saving a new filament, the touch card with the fixed configuration, the load and unload stage on the CFS page, the external spool card, excluding an object from the bed map, the recovery card, an in-app update and `k2oh-setup helix-restore` (T6).
 - **Complete install on a new board**: Raspberry Pi OS, full install, slot B from a newly built image, first print. The full install itself is checked in containers only.
 - **Mapping from Jacob10383's OrcaSlicer fork**: its fields match the Box status, not tried with a print.
 - **Kalico MCU firmware**: native `z_align` (off on the reference printer) and `mcu-kalico restore` back to Creality's files; the LIS2DW on hardware SPI (`spi_bus: spi1`).

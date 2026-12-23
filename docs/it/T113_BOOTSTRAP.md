@@ -83,7 +83,7 @@ Lo slot A riscrive i file della sua versione al suo prossimo avvio: lo script or
 | `k2oh-mcu-fw update` alla 1.1.7.0 (6 ottobre 2026) | motori ed estrusore `mot2_…071` → `081`, RFID `009` → `010`, Main e Nozzle invariate, tutte avviate; dopo, Klipper, CFS e motori a posto. È stato aggiornato anche il CFS (113 → 153) senza `--cfs`: corretto nella 0.1.2 |
 | Immagine CFS personalizzata (`--cfs-image`, 6 ottobre 2026) | scritta, ma il loader del CFS ha rifiutato di avviarla (`start_app NACK`): la 0.1.1 chiamava la copia con il suo SHA-256, che `mcu_util_485` ha scritto come versione. Ripristinato con lo stock 153. Corretto nella 0.1.2; da allora le immagini CFS personalizzate si scrivono così ([versioni](cfs-firmware/versions.md)) |
 | Programmi 0.1.3 con `t113 update` | slot B in uso aggiornato senza reinstallare |
-| Fork di HelixScreen `1.0.6-k2oh.8` con `k2oh-setup helix-update` | installato il 1° novembre 2026 |
+| Fork di HelixScreen `1.0.6-k2oh.8` con `k2oh-setup helix-update` | installato il 1° novembre 2026; k2oh.12 in uso dal 2 novembre 2026 |
 | Ancora da provare sull'hardware | un `apply --cfs` originale con la lista CFS messa da parte; l'installazione di un'immagine costruita dalla 0.1.2 in poi (la stampante di riferimento ha l'immagine 0.1.1 con i programmi aggiornati); una versione di base diversa dalla 1.1.0.94 |
 
 L'alimentazione delle MCU e il buzzer si comandano con `k2oh-ctl` ([comandi della T113](installation/printer.md)); le altre linee di servizio sono elencate in [GPIO di servizio T113](T113_GPIO.md).

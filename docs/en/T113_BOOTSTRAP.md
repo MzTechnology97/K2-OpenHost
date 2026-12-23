@@ -83,7 +83,7 @@ Slot A flashes its own release's files back at its next boot (the stock script r
 | `k2oh-mcu-fw update` to 1.1.7.0 (2026-10-06) | motors and extruder `mot2_…071` → `081`, RFID `009` → `010`, Main and Nozzle unchanged, all started; Klipper, CFS and motors OK afterwards. The CFS was flashed too (113 → 153) without `--cfs`: fixed in 0.1.2 |
 | Custom CFS image (`--cfs-image`, 2026-10-06) | flashed, but the CFS loader refused to start it (`start_app NACK`): 0.1.1 named the staged copy after its SHA-256, which `mcu_util_485` wrote as the version. Recovered with the stock 153. Fixed in 0.1.2; custom CFS images have been flashed this way since ([versions](cfs-firmware/versions.md)) |
 | Programs 0.1.3 with `t113 update` | the running slot B updated without a reinstall |
-| HelixScreen fork `1.0.6-k2oh.8` with `k2oh-setup helix-update` | installed on 2026-11-01 |
+| HelixScreen fork `1.0.6-k2oh.8` with `k2oh-setup helix-update` | installed on 2026-11-01; k2oh.12 in use since 2026-11-02 |
 | Still to run on hardware | a stock `apply --cfs` with the held CFS list; installing an image built from 0.1.2 or later (the reference printer has the 0.1.1 image with updated programs); a base release other than 1.1.0.94 |
 
 The MCU power rail and the buzzer are driven through `k2oh-ctl` ([printer controls](installation/printer.md#link-the-t113-controls-menu-32)); the other service lines are listed in [T113 service GPIOs](T113_GPIO.md).

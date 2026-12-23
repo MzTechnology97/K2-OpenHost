@@ -21,7 +21,7 @@ Aggiornata il 24/12/2026.
 
 ## Prossimi passi
 
-- **HelixScreen 1.0.6-k2oh.8**, sulla stampante di riferimento dal 1° novembre 2026: le verifiche sullo schermo del [piano dei test](HARDWARE_TEST_PLAN.md) (T6). Il fork ha una sua [roadmap](https://github.com/MzTechnology97/helixscreen/blob/k2-openhost/docs/k2-openhost/ROADMAP.md).
+- **HelixScreen 1.0.6-k2oh.12**, sulla stampante di riferimento dal 2 novembre 2026: le verifiche sullo schermo del [piano dei test](HARDWARE_TEST_PLAN.md) (T6). Il fork ha una sua [roadmap](https://github.com/MzTechnology97/helixscreen/blob/k2-openhost/docs/k2-openhost/ROADMAP.md).
 - **Le prove di stampa che mancano**: una stampa a due colori, una pausa con cambio di slot, la ripresa dopo un'interruzione di corrente su una stampante senza UPS, il Cartographer come unica sonda.
 - **Firmware della CFS**: R4 fino all'esaurimento completo di una bobina, poi decidere se sostituisce R3 come riferimento.
 - **Una seconda stampante**: tutto il percorso, host nuovo e slot B compresi, seguendo solo la documentazione.
