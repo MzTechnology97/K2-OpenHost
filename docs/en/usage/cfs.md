@@ -77,6 +77,20 @@ Each profile has: brand, material, name (ideally the OrcaSlicer preset name), a 
 
 When a slot is loaded, the box applies the slot's pressure advance to the extruder (unless the slicer sets PA itself in the file). Source order: slot profile → library filament → material default. `_BOX_SLOT_PA_SET SLOT=<n> PRESSURE_ADVANCE=<v>` saves a calibrated value into the slot's filament profile. `apply_pressure_advance: False` in `[box]` turns this off.
 
+### Adaptive pressure advance (experimental)
+
+One pressure advance value is a compromise: the right value is higher for slow, thin lines than for fast infill. With **adaptive pressure advance** the value follows the flow, along a curve measured for each filament with the nozzle load cell. It is **off for every filament** until you turn it on in the filament's profile, so nothing changes for the others.
+
+Needs Kalico with this feature, the Kalico MCU firmware and `[pa_tester]` enabled in `macros/native_mcu.cfg`. Only custom library profiles can use it.
+
+1. **Turn it on**: in Mainsail's filament library, open a custom profile's ⋮ menu → **Turn adaptive PA on**, or use the switch in the editor. The card shows **adaptive PA · not calibrated**.
+2. **Calibrate**: load a slot with that filament while the printer is idle. Mainsail asks whether to calibrate now; **Calibrate** starts it, **Not now** keeps the single value (and stops asking until Klipper restarts). **Calibrate adaptive PA…** in the ⋮ menu starts it at any time. The head moves to the wastebin at the back, the nozzle heats to the filament's temperature and extrudes in place at 4, 8, 12, 16 and 20 mm³/s (only up to the filament's max flow) while the load cell measures. The nozzle then goes back to its previous temperature, and the curve is saved in the profile and applied.
+3. **Print**: every load of that filament applies its curve; the slot tile shows **PA curve**. The slicer's pressure advance line is ignored while the curve is active.
+
+During a print nothing is asked: a filament without a curve prints with its single value, and the console says how to calibrate it later. **Turn adaptive PA off** goes back to the single value and keeps the curve. In the editor you can read or change the curve (**Advance**, **Flow exponent**, **Min flow**, optional **Curve max flow**); clearing the fields deletes it.
+
+On the reference K2 Pro (SUNLU PETG, 245 °C) the measured values repeated within ±0.002, and test cubes looked the same as with a well-tuned single value: the curve helps most on parts whose speed changes a lot within a layer. Treat it as experimental.
+
 ## Remaining filament
 
 Every RFID spool shows how much filament is left, as a ring sector, a percentage and metres.
