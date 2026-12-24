@@ -24,7 +24,7 @@ La K2 Pro di riferimento (host CM5, una CFS) stampa ogni giorno con K2-OpenHost.
 | Stampe lunghe | 18 h 44 min (05/10), due da 30 h 12 min (15/10 e 17/10) e stampe quotidiane da allora | 05/10/2026 |
 | Cartographer | Modalità mista: PRTouch fa l'homing di Z, il Cartographer scansiona la mesh via USB diretto. Dettagli in [Cartographer3D](CARTOGRAPHER.md) | 26/10/2026 |
 | Dilatazione termica del PRTouch | Allungamento del nozzle misurato con `Z_THERMAL_ADJUST_CALIBRATE` e il PRTouch: 0,00077 mm/°C (vedi [Configurazione](reference/configuration.md)) | 18/12/2026 |
-| Firmware MCU Kalico (sperimentale) | Scheda main e scheda dell'ugello con il firmware di Kalico: avvio dei motori, homing, sonda a cella di carico nativa (dispersione di `PRTOUCH_HOME` 0,5-2 µm), CFS, mesh del Cartographer, `SHAPER_CALIBRATE` senza perdite dell'accelerometro, stampe quotidiane. Vedi [Firmware MCU Kalico](KALICO_MCU.md) | 19/12/2026 |
+| Firmware MCU Kalico (sperimentale) | Scheda main e scheda dell'ugello con il firmware di Kalico: avvio dei motori, homing, sonda a cella di carico nativa (dispersione di `PRTOUCH_HOME` 0,5-2 µm), CFS, mesh del Cartographer, `SHAPER_CALIBRATE` senza perdite dell'accelerometro, il LIS2DW su SPI hardware (24/12/2026), stampe quotidiane. Vedi [Firmware MCU Kalico](KALICO_MCU.md) | 19/12/2026 |
 | Torsione dell'asse (basata su mesh) | Calibrazione a linea di `START_PRINT` con le mappe di torsione per sonda di Kalico; linee a Y=50, 150 e 250 entro ±0,016 mm | 21/12/2026 |
 | API dei parametri dei motori | Letture su X/Y/E, scritture in RAM su X/Y con backup e ripristino, telemetria, guadagni morbidi per l'homing (20 `G28 X Y` su 20 con `spd_kp` 0.06). Vedi [Taratura dei motori](MOTOR_TUNING.md) | 20/12/2026 |
 | Pressure advance dalla cella di carico | `TEST_PRESSURE_ADVANCE` per flusso con PETG, ripetibile entro ±0,002; una stampa con la curva | 22/12/2026 |
@@ -46,7 +46,7 @@ La K2 Pro di riferimento (host CM5, una CFS) stampa ogni giorno con K2-OpenHost.
 - **HelixScreen 1.0.6-k2oh.12** sullo schermo: elenco dei filamenti da Kalico e salvataggio di un filamento nuovo, scheda touch con la configurazione fissa, fase di carico e scarico nella pagina CFS, scheda della bobina esterna, esclusione di un oggetto dalla mappa del piatto, scheda di recupero, aggiornamento dall'app e `k2oh-setup helix-restore` (T6).
 - **Installazione completa su una scheda nuova**: Raspberry Pi OS, installazione completa, slot B da un'immagine appena costruita, prima stampa. L'installazione completa da sola è controllata solo in container.
 - **Mappatura dal fork di OrcaSlicer di Jacob10383**: i suoi campi corrispondono allo stato della Box, non provato in stampa.
-- **Firmware MCU Kalico**: `z_align` nativo (spento sulla stampante di riferimento) e `mcu-kalico restore` verso i file Creality; il LIS2DW su SPI hardware (`spi_bus: spi1`).
+- **Firmware MCU Kalico**: `z_align` nativo (spento sulla stampante di riferimento) e `mcu-kalico restore` verso i file Creality.
 - **Protezioni CFS** (kalico-k2pro #112): una CFS scollegata durante una stampa (pausa, `RESUME` dopo la riconnessione) e un conflitto di corsia nell'hub; coperte dai test, non viste dal vivo.
 - **Guadagni morbidi per l'homing**: un homing che fallisce o viene interrotto con l'opzione attiva, e un `START_PRINT` completo con essa.
 - **k2-motor-tuning**: il giro in un clic (`MOTOR_TUNING_AUTO`) sull'hardware.

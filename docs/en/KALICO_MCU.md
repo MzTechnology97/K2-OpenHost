@@ -1,6 +1,6 @@
 # Kalico MCU firmware (experimental)
 
-Updated: **2026-12-23**. [Italiano](../it/KALICO_MCU.md)
+Updated: **2026-12-24**. [Italiano](../it/KALICO_MCU.md)
 
 By default the K2 Pro's main and nozzle MCUs keep Creality's firmware, and Kalico talks to it with the Creality protocol. As an **experimental** option both boards can run Kalico's own MCU firmware instead. The host supports both: nothing changes for a printer that stays on the stock firmware.
 
@@ -101,6 +101,6 @@ Not tested yet: native `z_align` (off on the reference printer, which runs on a 
 - **K2 Pro boards only**: main `mcu0_120` (F012). The K2 Plus main board has other initial pins.
 - **230400 baud.** 312500 would need a change to the T113 bridges and is not needed.
 - **TX buffer 192 on the nozzle board.** The load cell streams all the time and shares the nozzle link with the LIS2DW. With the 96-byte default, whole accelerometer packets are dropped during resonance tests (seen on a K2 Plus with Jacob's earlier build). The published images and the K2 Pro build config already have 192.
-- **Hardware SPI for the LIS2DW is optional.** `sensors.cfg` keeps the software SPI lines, which work with both firmwares. Kalico's firmware can also use the hardware bus: replace the three `spi_software_*` lines with `spi_bus: spi1`. Not needed for the sample rate above.
+- **Hardware SPI for the LIS2DW is optional.** In `[lis2dw]`, replace the three `spi_software_*_pin` lines with `spi_bus: spi1` (pins PA6/PA7/PA5) and leave `cs_pin` and `spi_speed` as they are. It about halves the nozzle MCU load while the accelerometer streams: `mcu_awake` 0.48 instead of 0.91 with software SPI (0.305 idle), measured on 2026-12-24 at 1600 Hz with the load cell streaming. Neither capture (18.7 s each) had missing samples or retransmits: what prevents drops is the 192-byte TX buffer. Creality's nozzle firmware has no hardware SPI, so the default `sensors.cfg` keeps the software lines; put them back before you restore the stock firmware.
 - **Z stops through trsync.** The load cell is on the nozzle MCU and the Z motor on the main MCU, so a nozzle touch stops Z through Klippy across the two links, not the stock wire. If homing fails with `Communication timeout during homing`, raise `multi_mcu_trsync_timeout` in `[danger_options]` (default 0.025 s).
 - After a Klipper restart while the nozzle streams, a few invalid bytes are counted at connect. They are harmless.
