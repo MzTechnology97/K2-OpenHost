@@ -1,6 +1,6 @@
 # Firmware MCU Kalico (sperimentale)
 
-Aggiornato: **23 dicembre 2026**. [English](../en/KALICO_MCU.md)
+Aggiornato: **24 dicembre 2026**. [English](../en/KALICO_MCU.md)
 
 Di serie le MCU main e nozzle della K2 Pro tengono il firmware Creality, e Kalico ci parla con il protocollo Creality. Come opzione **sperimentale** entrambe le schede possono far girare il firmware MCU di Kalico. L'host supporta tutti e due: per una stampante che resta sul firmware stock non cambia nulla.
 
@@ -101,6 +101,6 @@ Non ancora provati: `z_align` nativo (spento sulla stampante di riferimento, che
 - **Solo schede K2 Pro**: main `mcu0_120` (F012). La scheda main della K2 Plus ha altri pin iniziali.
 - **230400 baud.** 312500 richiederebbe una modifica ai bridge del T113 e non serve.
 - **Buffer TX da 192 sulla scheda nozzle.** La cella di carico trasmette sempre e divide il collegamento del nozzle con il LIS2DW. Con il default di 96 byte si perdono interi pacchetti dell'accelerometro durante i test di risonanza (visto su una K2 Plus con una build precedente di Jacob). Le immagini pubblicate e la configurazione di build K2 Pro hanno già 192.
-- **L'SPI hardware per il LIS2DW è facoltativo.** `sensors.cfg` tiene le righe SPI software, che funzionano con entrambi i firmware. Il firmware Kalico può usare anche il bus hardware: sostituisci le tre righe `spi_software_*` con `spi_bus: spi1`. Non serve per la frequenza di campionamento qui sopra.
+- **L'SPI hardware per il LIS2DW è facoltativo.** In `[lis2dw]` sostituisci le tre righe `spi_software_*_pin` con `spi_bus: spi1` (pin PA6/PA7/PA5) e lascia `cs_pin` e `spi_speed` come sono. Quasi dimezza il carico della MCU nozzle mentre l'accelerometro trasmette: `mcu_awake` 0,48 invece di 0,91 con l'SPI software (0,305 a riposo), misurato il 24/12/2026 a 1600 Hz con la cella di carico che trasmette. Nessuna delle due acquisizioni (18,7 s ciascuna) ha avuto campioni mancanti o ritrasmissioni: a evitare le perdite è il buffer TX da 192 byte. Il firmware nozzle di Creality non ha l'SPI hardware, quindi il `sensors.cfg` predefinito tiene le righe software; rimettile prima di tornare al firmware stock.
 - **Z si ferma via trsync.** La cella di carico è sulla MCU nozzle e il motore Z sulla MCU main, quindi un tocco del nozzle ferma Z tramite Klippy attraverso i due collegamenti, non con il filo stock. Se l'homing fallisce con `Communication timeout during homing`, alza `multi_mcu_trsync_timeout` in `[danger_options]` (default 0.025 s).
 - Dopo un riavvio di Klipper mentre il nozzle trasmette, alla connessione vengono contati alcuni byte non validi. Sono innocui.
