@@ -17,6 +17,7 @@ Aggiornata il 24/12/2026.
 - L'API dei parametri per i motori X/Y a circuito chiuso e il plugin [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning).
 - Misura del pressure advance con la cella di carico e pressure advance adattivo (sperimentali).
 - La pulizia dell'ugello per la mod del cestino con il wiper H2D.
+- Un heat soak automatico e una mesh ibrida (scansione del Cartographer corretta con i contatti dell'ugello) all'avvio della stampa.
 - L'installazione completa dell'helper su sistemi Debian 12 e 13 puliti, ripetuta dalla CI a ogni modifica e ogni settimana.
 
 ## Prossimi passi

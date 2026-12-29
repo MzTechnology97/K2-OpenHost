@@ -84,7 +84,7 @@ Il 18/12/2026 la stampante di riferimento è passata al plugin 1.11.0, che suppo
 3. `PRTOUCH_SCAN_CALIBRATE`: il PRTouch fissa lo zero dell'ugello al centro del piatto, poi Cartographer registra il modello di scansione (`default`) scendendo fino a 0,1 mm.
 4. `CARTOGRAPHER_SCAN_ACCURACY` (facoltativo).
 5. `BED_MESH_CALIBRATE PROFILE=carto`: una mesh completa di scansione.
-6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, poi `SAVE_CONFIG`. Da kalico-k2pro #120 misura una linea con il metodo a due passate di Kalico e la salva come mappa di torsione del Cartographer; `START_PRINT` la ripete sull'area di stampa quando l'interruttore della torsione è acceso.
+6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, poi `SAVE_CONFIG`. Da kalico-k2pro #120 misura una linea con il metodo a due passate di Kalico e la salva come mappa di torsione del Cartographer; `START_PRINT` la ripete sull'area di stampa quando l'interruttore della torsione è acceso. La [mesh ibrida](usage/printing.md#hybrid-mesh) la sostituisce e corregge anche l'errore lungo Y.
 
 Con il [firmware MCU Kalico](KALICO_MCU.md) sperimentale la sonda dell'ugello è il `[load_cell_probe]` di Kalico invece del PRTouch stock; mixed mode, modello di scansione e linea di torsione funzionano allo stesso modo (verificato il 19/12/2026: la scansione del Cartographer non ha richiesto una nuova calibrazione, la torsione X coincideva con quella stock entro 4 µm).
 

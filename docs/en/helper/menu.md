@@ -25,7 +25,7 @@
 | 14 | Mobileraker | Mobileraker companion (phone notifications). |
 | 15 | OctoEverywhere | Remote access. |
 | 36 | Host fan from Klipper | The CM5 CPU fan driven by `[host_fan]`: udev rule, `klipper.service` drop-in, `macros/host_fan.cfg`. See [Host and CPU fan](../HOST.md#cpu-fan). |
-| 37 | Mainsail axis twist switch | Installs [klipper-virtual-pins](https://github.com/pedrolamas/klipper-virtual-pins) (third party) and includes `macros/openhost_controls.cfg`: the axis twist calibration of `START_PRINT` can be switched from Mainsail. |
+| 37 | Mainsail axis twist switch | Installs [klipper-virtual-pins](https://github.com/pedrolamas/klipper-virtual-pins) (third party) and includes `macros/openhost_controls.cfg`: the axis twist line, **Heat Soak Auto** and **Hybrid Mesh** of `START_PRINT` can be switched from Mainsail (see [Printing](../usage/printing.md#heat-soak)). |
 
 ## Maintenance
 

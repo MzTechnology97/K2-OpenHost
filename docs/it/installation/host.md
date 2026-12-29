@@ -70,7 +70,7 @@ L'installazione completa richiede 10–30 minuti e termina con un riepilogo: l'i
 | Extra dell'installazione completa | Moonraker timelapse e Klippain Shake&Tune |
 | Controllo di salute automatico | Il doctor dopo ogni avvio e modifica apt, riportato nella console di Klipper |
 
-Componenti opzionali dal menu: Cartographer3D, Crowsnest (con la correzione per la telecamera Creality), MCU host `[mcu rpi]`, Spoolman, Mobileraker, OctoEverywhere, la ventola della CM5 da Klipper (menu 36), l'interruttore dell'axis twist in Mainsail (menu 37). Vedi il [riferimento del menu](../helper/menu.md).
+Componenti opzionali dal menu: Cartographer3D, Crowsnest (con la correzione per la telecamera Creality), MCU host `[mcu rpi]`, Spoolman, Mobileraker, OctoEverywhere, la ventola della CM5 da Klipper (menu 36), gli interruttori di `START_PRINT` in Mainsail (menu 37). Vedi il [riferimento del menu](../helper/menu.md).
 
 ## Riavviare una volta
 

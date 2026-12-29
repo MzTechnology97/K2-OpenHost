@@ -30,10 +30,10 @@ Lascia vuoto *Change filament G-code*: i comandi `T<n>` dello slicer vanno al CF
 ## Cosa fa `START_PRINT`
 
 1. Riporta a un valore singolo una curva di pressure advance adattivo rimasta dalla stampa precedente.
-2. Scalda piatto e camera (`BED_TEMP`, `CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` attende un minimo), heat soak del piatto opzionale.
-3. Fa l'homing degli assi non ancora referenziati (`[z_align]` porta prima il piatto al finecorsa in basso).
-4. Pulisce il nozzle caldo sopra il cestino (temperatura di stampa − 10 °C), lo pulisce ancora a 175 °C mentre si raffredda, poi raffredda fino alla temperatura di tastatura (140 °C) con la ventola pezzo e pulisce un'ultima volta. Vedi [Pulizia dell'ugello](nozzle-cleaning.md).
-5. Se attiva, calibrazione della torsione dell'asse sull'area di stampa, poi la bed mesh adattiva.
+2. Avvia il riscaldamento di piatto e camera e fa l'homing degli assi non ancora referenziati (`[z_align]` porta prima il piatto al finecorsa in basso).
+3. Mentre il piatto si scalda, pulisce il nozzle caldo sopra il cestino (temperatura di stampa − 10 °C), lo pulisce ancora a 175 °C mentre si raffredda, poi raffredda fino alla temperatura di tastatura (140 °C) con la ventola pezzo. Vedi [Pulizia dell'ugello](nozzle-cleaning.md).
+4. Attende il piatto (`BED_TEMP`) e la camera (`CHAMBER_TEMP`; `MIN_CHAMBER_TEMP` attende un minimo), poi l'[heat soak](#heat-soak) se è attivo, e pulisce il nozzle un'ultima volta.
+5. Bed mesh adattiva, corretta con la [mesh ibrida](#hybrid-mesh) o con la [linea di torsione](#axis-twist-line) se una delle due è attiva.
 6. Homing Z con il tocco del nozzle (PRTouch, o la sonda a cella di carico con il [firmware MCU Kalico](../KALICO_MCU.md)) alla temperatura di stampa.
 7. Scalda il nozzle a `EXTRUDER_TEMP`.
 
@@ -41,7 +41,10 @@ Impostazioni in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 
 | Variabile | Predefinito | Significato |
 | --- | --- | --- |
-| `variable_heat_soak` | 0 | Tempo di heat soak del piatto, minuti |
+| `variable_heat_soak` | 0 | Tempo fisso di heat soak, minuti |
+| `variable_heat_soak_auto` | 0 | Valore predefinito dell'interruttore **Heat Soak Auto** |
+| `variable_heat_soak_auto_max` | 30 | Durata massima dell'heat soak automatico, minuti |
+| `variable_hybrid_mesh` | 0 | Valore predefinito dell'interruttore **Hybrid Mesh** |
 | `variable_offset_<MATERIALE>` | 0 | Z offset per materiale, es. `variable_offset_ASA` |
 | `variable_offset_DEFAULT` | 0.00 | Z offset di riserva |
 | `variable_hot_clean` | 1 | Pulisce il nozzle caldo prima di raffreddarlo alla temperatura di tastatura |
@@ -49,6 +52,33 @@ Impostazioni in `macros/overrides.cfg` (`_START_PRINT_VARS`):
 | `variable_final_clean_temp` | 175 | Pulizia in più durante il raffreddamento, quando i residui sono ancora morbidi. 0 la disattiva |
 | `variable_prtouch_scrub` | 0 | Strofina il nozzle sulla linguetta del piatto |
 | `variable_adaptive_axis_twist_comp` | 0 | Valore predefinito dell'interruttore axis twist (`START_PRINT_ATC`) |
+
+I tre interruttori qui sotto compaiono in Mainsail dopo il menu 37 dell'helper. Sono spenti finché non li accendi e mantengono lo stato tra i riavvii.
+
+### Heat soak
+
+Telaio, trave X e piatto continuano a muoversi mentre la camera si scalda o si raffredda. Una mesh misurata in quel momento non è più giusta alla fine del primo layer: una parte viene troppo bassa e ondulata.
+
+- **Heat Soak Auto** (kalico-k2pro #131, #132) attende che la temperatura della camera resti entro 0,5 °C per 5 minuti, con qualsiasi materiale, al massimo per `variable_heat_soak_auto_max` minuti. La testa aspetta sopra il centro del piatto, così si scalda anche la trave X. A stampante calda bastano circa 5 minuti, e la pulizia dell'ugello ne copre già una parte; a stampante fredda, nelle stampe registrate, ne sono serviti da 12 a 21.
+- `SOAK_TIME=<minuti>` nella riga di `START_PRINT`, oppure `variable_heat_soak`, è un tempo fisso. `SOAK_TIME=` sostituisce l'heat soak automatico per quella stampa; `SOAK_TIME=0` lo salta.
+
+Lascia la porta com'è fino alla fine del primo layer. Sulla stampante di riferimento chiuderla ha spostato la camera di 2 °C e la forma del piatto fino a 0,03 mm.
+
+### Mesh ibrida { #hybrid-mesh }
+
+Il Cartographer legge il piatto di fianco all'ugello e il suo errore non è uguale ovunque: sulla stampante di riferimento lungo Y pende da un lato a sinistra del piatto e dall'altro a destra, e cambia con il piatto montato. **Hybrid Mesh** (kalico-k2pro #132) scansiona il piatto con il Cartographer, poi tocca con l'ugello fino a 4x4 punti dell'area di stampa e corregge la scansione con la differenza (`BED_MESH_TOUCH_CORRECT`). Richiede la modalità mista e sostituisce la linea di torsione.
+
+Misure del 29/12/2026 rispetto a 70 contatti dell'ugello su 250x245 mm, piatto a 60 °C:
+
+| Correzione | Errore tipico (rms) | Punto peggiore |
+| --- | --- | --- |
+| Nessuna | 0,014 mm | 0,045 mm |
+| Linea di torsione | 0,014 mm | 0,040 mm |
+| Mesh ibrida | 0,008 mm | 0,020 mm |
+
+I contatti richiedono circa 40 s su tutto il piatto. Per compensare si può accorciare la scansione: `probe_count: 40, 20` e `speed: 400` in `[bed_mesh]` impiegano 22 s invece dei 65 s di una 40x40 a 200 mm/s, con una differenza di 0,004 mm rms, vicina a quella tra due scansioni identiche (0,003 mm).
+
+### Linea di torsione dell'asse { #axis-twist-line }
 
 L'interruttore **Axis Twist Compensation** in Mainsail (installato dal menu 37 dell'helper) o `START_PRINT_ATC ENABLE=0|1` attiva o disattiva la calibrazione all'avvio della stampa. Viene saltata quando la sola sonda dell'ugello fa anche la mesh (senza Cartographer): allora non c'è torsione da compensare.
 

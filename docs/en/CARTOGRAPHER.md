@@ -84,7 +84,7 @@ On 2026-12-18 the reference printer moved to plugin 1.11.0, which supports the c
 3. `PRTOUCH_SCAN_CALIBRATE`: PRTouch sets the nozzle zero at the bed centre, then Cartographer records the scan model (`default`) while moving down to 0.1 mm.
 4. `CARTOGRAPHER_SCAN_ACCURACY` (optional).
 5. `BED_MESH_CALIBRATE PROFILE=carto`: a full scan mesh.
-6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, then `SAVE_CONFIG`. Since kalico-k2pro #120 it measures one line with Kalico's two-pass method and stores it as the Cartographer's twist map; `START_PRINT` repeats it over the print area when the axis twist switch is on.
+6. `PRTOUCH_AXIS_TWIST_COMPENSATION`, then `SAVE_CONFIG`. Since kalico-k2pro #120 it measures one line with Kalico's two-pass method and stores it as the Cartographer's twist map; `START_PRINT` repeats it over the print area when the axis twist switch is on. The [hybrid mesh](usage/printing.md#hybrid-mesh) replaces it and also corrects the error along Y.
 
 With the experimental [Kalico MCU firmware](KALICO_MCU.md) the nozzle probe is Kalico's `[load_cell_probe]` instead of the stock PRTouch; mixed mode, the scan model and the twist line work the same (checked on 2026-12-19: the Cartographer scan needed no recalibration, the X twist matched the stock one within 4 µm).
 

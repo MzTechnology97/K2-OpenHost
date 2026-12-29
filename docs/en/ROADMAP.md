@@ -17,6 +17,7 @@ Updated: 2026-12-24.
 - The motor parameter API for the closed-loop X/Y motors and the [k2-motor-tuning](https://github.com/MzTechnology97/k2-motor-tuning) plugin.
 - Load-cell pressure advance measurement and adaptive pressure advance (experimental).
 - Nozzle cleaning for the H2D wiper wastebin mod.
+- An automatic heat soak and a hybrid mesh (Cartographer scan corrected with nozzle contacts) at print start.
 - The helper's full install on clean Debian 12 and 13 systems, repeated by CI on every change and every week.
 
 ## Next

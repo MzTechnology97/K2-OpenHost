@@ -25,7 +25,7 @@
 | 14 | Mobileraker | Mobileraker companion (notifiche sul telefono). |
 | 15 | OctoEverywhere | Accesso remoto. |
 | 36 | Ventola dell'host da Klipper | La ventola della CPU della CM5 comandata da `[host_fan]`: regola udev, drop-in di `klipper.service`, `macros/host_fan.cfg`. Vedi [Host e ventola della CPU](../HOST.md#ventola-della-cpu). |
-| 37 | Interruttore axis twist in Mainsail | Installa [klipper-virtual-pins](https://github.com/pedrolamas/klipper-virtual-pins) (di terze parti) e include `macros/openhost_controls.cfg`: la calibrazione axis twist di `START_PRINT` si accende e si spegne da Mainsail. |
+| 37 | Interruttore axis twist in Mainsail | Installa [klipper-virtual-pins](https://github.com/pedrolamas/klipper-virtual-pins) (di terze parti) e include `macros/openhost_controls.cfg`: la linea axis twist, **Heat Soak Auto** e **Hybrid Mesh** di `START_PRINT` si accendono e si spengono da Mainsail (vedi [Stampare](../usage/printing.md#heat-soak)). |
 
 ## Manutenzione
 
