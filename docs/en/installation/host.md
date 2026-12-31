@@ -70,7 +70,7 @@ The full install takes 10–30 minutes and ends with a summary: the Mainsail add
 | Full install extras | Moonraker timelapse and Klippain Shake&Tune |
 | Automatic health check | The doctor after every boot and apt change, reported in the Klipper console |
 
-Optional components from the menu: Cartographer3D, Crowsnest (with the Creality camera fix), host MCU `[mcu rpi]`, Spoolman, Mobileraker, OctoEverywhere, the CM5 fan from Klipper (menu 36), the axis twist switch in Mainsail (menu 37). See the [menu reference](../helper/menu.md).
+Optional components from the menu: Cartographer3D, Crowsnest (with the Creality camera fix), host MCU `[mcu rpi]`, Spoolman, Mobileraker, OctoEverywhere, the CM5 fan from Klipper (menu 36), the `START_PRINT` switches in Mainsail (menu 37). See the [menu reference](../helper/menu.md).
 
 ## Reboot once
 

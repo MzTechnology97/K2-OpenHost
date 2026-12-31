@@ -30,7 +30,7 @@ The helper installs the **K2 Pro profile** from kalico-k2pro (`config/k2/`) into
     ├── prtouch.cfg             PRTouch probe (or cartographer.cfg)
     ├── native_mcu.cfg          instead of prtouch.cfg with the Kalico MCU firmware (experimental)
     ├── host_fan.cfg            CM5 CPU fan (helper menu 36)
-    ├── openhost_controls.cfg   axis twist switch in Mainsail (helper menu 37)
+    ├── openhost_controls.cfg   START_PRINT switches in Mainsail (helper menu 37)
     └── overrides.cfg           YOUR settings, included last
 ```
 
@@ -110,7 +110,10 @@ Only for the [experimental CFS firmware](../cfs-firmware/parameters.md). Comment
 
 ```ini
 [gcode_macro _START_PRINT_VARS]
-variable_heat_soak: 0                    # bed heat soak, minutes
+variable_heat_soak: 0                    # fixed heat soak, minutes
+variable_heat_soak_auto: 0               # default of the Heat Soak Auto switch
+variable_heat_soak_auto_max: 30          # longest automatic heat soak, minutes
+variable_hybrid_mesh: 0                  # default of the Hybrid Mesh switch
 variable_offset_DEFAULT: 0.00            # Z offset, mm
 variable_offset_ASA: 0                   # per-material Z offset (offset_<MATERIAL>)
 variable_adaptive_axis_twist_comp: 0     # default of START_PRINT_ATC
@@ -127,7 +130,7 @@ Only with the experimental [Kalico MCU firmware](../KALICO_MCU.md), included **i
 
 ## Axis twist compensation (`printer.cfg`)
 
-`[axis_twist_compensation]` keeps one twist map per probe (Kalico's mesh-based compensation, kalico-k2pro #120). `START_PRINT` measures a line for the Cartographer at every print when the switch is on; `SAVE_CONFIG` stores the map. Line values saved by an older Kalico are moved to the Cartographer at the first start. For upstream's full map (`AXIS_TWIST_COMPENSATION_CALIBRATE`), add `mesh_min`, `mesh_max` and `probe_count` to the section.
+`[axis_twist_compensation]` keeps one twist map per probe (Kalico's mesh-based compensation, kalico-k2pro #120). `START_PRINT` measures a line for the Cartographer at every print when the switch is on and the [hybrid mesh](../usage/printing.md#hybrid-mesh) is off; `SAVE_CONFIG` stores the map. Line values saved by an older Kalico are moved to the Cartographer at the first start. For upstream's full map (`AXIS_TWIST_COMPENSATION_CALIBRATE`), add `mesh_min`, `mesh_max` and `probe_count` to the section.
 
 ## PRTouch thermal expansion (`macros/prtouch.cfg`)
 

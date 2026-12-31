@@ -34,6 +34,7 @@ Trova il tuo sintomo, controlla la causa, applica la soluzione. Parti da `./help
 | "Calibrazione sospetta" all'avvio | `MOTOR_CALIBRATE AXIS=XY` (testina al centro, piatto in basso). `MOTOR_ACCEPT_CALIBRATION` solo se sai che è buona |
 | Blocco / sovracorrente durante la stampa | `MOTOR_EVENTS VERBOSE=1`; controlla cinghie, guide e ostacoli; lubrifica (`LUBRICATE_RAILS`) |
 | Primo layer troppo alto/basso | Z offset in `_START_PRINT_VARS` (`variable_offset_DEFAULT` o per materiale), nozzle pulito per PRTouch (`variable_prtouch_scrub`) |
+| Primo layer buono in una zona, troppo basso o ondulato in un'altra | Accendi **Heat Soak Auto** e **Hybrid Mesh** in Mainsail e non toccare la porta fino alla fine del primo layer (vedi [Stampare](../usage/printing.md#heat-soak)) |
 | Primo layer spostato dopo il flash del firmware MCU Kalico | La sonda nativa trova il contatto reale: imposta `[load_cell_probe] z_offset` (0.040 sulla stampante di riferimento), vedi [Firmware MCU Kalico](../KALICO_MCU.md#lo-z-offset-si-sposta) |
 | Klipper non parte dopo un flash delle MCU | `printer.cfg` deve includere `macros/native_mcu.cfg` con il firmware MCU Kalico e `macros/prtouch.cfg` con quello Creality, mai l'altro |
 | `Communication timeout during homing` (firmware MCU Kalico) | Alza `multi_mcu_trsync_timeout` in `[danger_options]` |

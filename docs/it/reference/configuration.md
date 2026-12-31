@@ -30,7 +30,7 @@ L'helper installa il **profilo K2 Pro** di kalico-k2pro (`config/k2/`) in `~/pri
     ├── prtouch.cfg             sonda PRTouch (oppure cartographer.cfg)
     ├── native_mcu.cfg          al posto di prtouch.cfg con il firmware MCU Kalico (sperimentale)
     ├── host_fan.cfg            ventola della CPU della CM5 (menu 36 dell'helper)
-    ├── openhost_controls.cfg   interruttore dell'axis twist in Mainsail (menu 37 dell'helper)
+    ├── openhost_controls.cfg   interruttori di START_PRINT in Mainsail (menu 37 dell'helper)
     └── overrides.cfg           le TUE impostazioni, incluso per ultimo
 ```
 
@@ -110,7 +110,10 @@ Solo per il [firmware CFS sperimentale](../cfs-firmware/parameters.md). Commenta
 
 ```ini
 [gcode_macro _START_PRINT_VARS]
-variable_heat_soak: 0                    # heat soak del piatto, minuti
+variable_heat_soak: 0                    # heat soak fisso, minuti
+variable_heat_soak_auto: 0               # valore predefinito dello switch Heat Soak Auto
+variable_heat_soak_auto_max: 30          # heat soak automatico massimo, minuti
+variable_hybrid_mesh: 0                  # valore predefinito dello switch Hybrid Mesh
 variable_offset_DEFAULT: 0.00            # Z offset, mm
 variable_offset_ASA: 0                   # Z offset per materiale (offset_<MATERIALE>)
 variable_adaptive_axis_twist_comp: 0     # valore predefinito di START_PRINT_ATC
@@ -127,7 +130,7 @@ Solo con il [firmware MCU Kalico](../KALICO_MCU.md) sperimentale, incluso **al p
 
 ## Compensazione della torsione dell'asse (`printer.cfg`)
 
-`[axis_twist_compensation]` tiene una mappa di torsione per sonda (la compensazione basata su mesh di Kalico, kalico-k2pro #120). `START_PRINT` misura una linea per il Cartographer a ogni stampa quando l'interruttore è acceso; `SAVE_CONFIG` salva la mappa. I valori di linea salvati da un Kalico più vecchio passano al Cartographer al primo avvio. Per la mappa completa di upstream (`AXIS_TWIST_COMPENSATION_CALIBRATE`) aggiungi `mesh_min`, `mesh_max` e `probe_count` alla sezione.
+`[axis_twist_compensation]` tiene una mappa di torsione per sonda (la compensazione basata su mesh di Kalico, kalico-k2pro #120). `START_PRINT` misura una linea per il Cartographer a ogni stampa quando l'interruttore è acceso e la [mesh ibrida](../usage/printing.md#hybrid-mesh) è spenta; `SAVE_CONFIG` salva la mappa. I valori di linea salvati da un Kalico più vecchio passano al Cartographer al primo avvio. Per la mappa completa di upstream (`AXIS_TWIST_COMPENSATION_CALIBRATE`) aggiungi `mesh_min`, `mesh_max` e `probe_count` alla sezione.
 
 ## Dilatazione termica del PRTouch (`macros/prtouch.cfg`)
 
