@@ -64,6 +64,10 @@ Telaio, trave X e piatto continuano a muoversi mentre la camera si scalda o si r
 
 Lascia la porta com'è fino alla fine del primo layer. Sulla stampante di riferimento chiuderla ha spostato la camera di 2 °C e la forma del piatto fino a 0,03 mm.
 
+Anche dopo l'heat soak, durante un primo layer lungo l'ugello si avvicina lentamente al piatto. Misurato con i tocchi dell'ugello il 2026-12-31: da 0,04 a 0,075 mm in 37 minuti partendo da fredda, 0,025 mm in 23 minuti a stampante calda, più al centro che ai lati. Se le ultime parti del primo layer escono increspate, lì alza Z di 0,01 mm alla volta.
+
+Una parte viene dalla trave X: la guida in acciaio sopra un tubo di alluminio la fa piegare quando cambia la temperatura. Sulla stampante di riferimento, allentare le viti della guida, scaldare la camera a circa 45 °C e stringerle a caldo ha portato il valore a stampante calda da 0,025 a 0,010 mm. È una sola prova su una sola stampante, con la camera che nella seconda misura si raffreddava di 1 °C; la partenza da fredda non è ancora stata verificata. Dopo, rifai la mesh.
+
 ### Mesh ibrida { #hybrid-mesh }
 
 Il Cartographer legge il piatto di fianco all'ugello e il suo errore non è uguale ovunque: sulla stampante di riferimento lungo Y pende da un lato a sinistra del piatto e dall'altro a destra, e cambia con il piatto montato. **Hybrid Mesh** (kalico-k2pro #132) scansiona il piatto con il Cartographer, poi tocca con l'ugello fino a 4x4 punti dell'area di stampa e corregge la scansione con la differenza (`BED_MESH_TOUCH_CORRECT`). Richiede la modalità mista e sostituisce la linea di torsione.

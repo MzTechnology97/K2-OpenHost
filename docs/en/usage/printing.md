@@ -64,6 +64,10 @@ The frame, the X beam and the bed keep moving while the chamber warms up or cool
 
 Leave the door as it is until the first layer is done. Closing it on the reference printer moved the chamber by 2 °C and the bed shape by up to 0.03 mm.
 
+Even after the soak the nozzle comes slowly closer to the bed during a long first layer. Measured with nozzle contacts on 2026-12-31: 0.04 to 0.075 mm in 37 minutes from a cold start, 0.025 mm in 23 minutes on a warm printer, more at the centre than at the sides. If the last parts of a first layer come out rippled, raise Z by 0.01 mm at a time there.
+
+Part of it comes from the X beam: a steel rail on top of an aluminium tube bends it when the temperature changes. On the reference printer, loosening the rail screws, warming the chamber to about 45 °C and tightening them while warm brought the warm-printer value from 0.025 to 0.010 mm. That is one test on one printer, with the chamber cooling by 1 °C in the second run; a cold start has not been checked yet. Take a new mesh afterwards.
+
 ### Hybrid mesh
 
 The Cartographer reads the bed from beside the nozzle, and its error is not the same everywhere: on the reference printer it slopes one way along Y at the left of the bed and the other way at the right, and it changes with the build plate. **Hybrid Mesh** (kalico-k2pro #132) scans the bed with the Cartographer, then touches up to 4x4 points of the print area with the nozzle and corrects the scan with the difference (`BED_MESH_TOUCH_CORRECT`). It needs mixed mode and replaces the axis twist line.
