@@ -77,6 +77,20 @@ Ogni profilo ha: marca, materiale, nome (idealmente il nome del preset OrcaSlice
 
 Quando uno slot viene caricato, il box applica all'estrusore il pressure advance dello slot (a meno che lo slicer non imposti il PA nel file). Ordine delle fonti: profilo dello slot → filamento della libreria → valore predefinito del materiale. `_BOX_SLOT_PA_SET SLOT=<n> PRESSURE_ADVANCE=<v>` salva un valore calibrato nel profilo del filamento dello slot. `apply_pressure_advance: False` in `[box]` disattiva questa funzione.
 
+### Pressure advance adattivo (sperimentale)
+
+Un solo valore di pressure advance è un compromesso: il valore giusto è più alto per linee lente e sottili che per il riempimento veloce. Con il **pressure advance adattivo** il valore segue il flusso, lungo una curva misurata per ogni filamento con la cella di carico dell'ugello. È **spento per tutti i filamenti** finché non lo accendi nel profilo del filamento, quindi per gli altri non cambia nulla.
+
+Serve Kalico con questa funzione, il firmware MCU Kalico e `[pa_tester]` attivo in `macros/native_mcu.cfg`. Lo possono usare solo i profili personalizzati della libreria.
+
+1. **Accendilo**: nella libreria filamenti di Mainsail apri il menu ⋮ di un profilo personalizzato → **Turn adaptive PA on**, oppure usa l'interruttore nell'editor. La scheda mostra **adaptive PA · not calibrated**.
+2. **Calibra**: carica uno slot con quel filamento a stampante ferma. Mainsail chiede se calibrare subito; **Calibrate** la avvia, **Not now** tiene il valore singolo (e non chiede più fino al riavvio di Klipper). **Calibrate adaptive PA…** nel menu ⋮ la avvia in qualsiasi momento. La testina va al cestino sul retro, l'ugello si scalda alla temperatura del filamento ed estrude sul posto a 4, 8, 12, 16 e 20 mm³/s (solo fino al flusso massimo del filamento) mentre la cella di carico misura. Poi l'ugello torna alla temperatura di prima, e la curva viene salvata nel profilo e applicata.
+3. **Stampa**: ogni caricamento di quel filamento applica la sua curva; la casella dello slot mostra **PA curve**. La riga di pressure advance dello slicer viene ignorata finché la curva è attiva.
+
+Durante una stampa non viene chiesto nulla: un filamento senza curva stampa con il suo valore singolo, e la console spiega come calibrarlo dopo. **Turn adaptive PA off** torna al valore singolo e tiene la curva. Nell'editor puoi leggere o cambiare la curva (**Advance**, **Flow exponent**, **Min flow**, **Curve max flow** facoltativo); svuotando i campi la cancelli.
+
+Sulla K2 Pro di riferimento (SUNLU PETG, 245 °C) i valori misurati si sono ripetuti entro ±0,002, e i cubi di prova sono venuti uguali a quelli con un buon valore singolo: la curva aiuta soprattutto sui pezzi in cui la velocità cambia molto nello stesso strato. Considerala sperimentale.
+
 ## Filamento residuo
 
 Ogni bobina RFID mostra quanto filamento resta, come settore dell'anello, percentuale e metri.
